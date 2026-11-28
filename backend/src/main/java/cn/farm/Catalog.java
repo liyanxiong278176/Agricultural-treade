@@ -18,15 +18,17 @@ public class Catalog {
     public List<Map<String,Object>> rules(){return db.rows("SELECT r.*,u.display_name AS creator_name FROM price_rule r JOIN farm_user u ON u.id=r.created_by ORDER BY effective_date DESC,revision DESC");}
     public Map<String,Object> bootstrap(Actor a){
         var workers=db.rows("SELECT * FROM worker ORDER BY code");var products=db.rows("SELECT * FROM product ORDER BY name");
-        return Map.of("grossWeights",db.rows("SELECT * FROM gross_weight ORDER BY name"),"workers",workers,"categories",db.rows("SELECT * FROM category ORDER BY name"),"products",products,"rules",rules(),"groups",db.rows("SELECT * FROM farm_group ORDER BY name"),"baskets",db.rows("SELECT * FROM basket_type ORDER BY name"),"plots",db.rows("SELECT * FROM farm_plot ORDER BY name"),"today",LocalDate.now(ZoneId.of("Asia/Shanghai")).toString(),"user",a);
+        var result=new LinkedHashMap<String,Object>(Map.of("workers",workers,"categories",db.rows("SELECT * FROM category ORDER BY name"),"products",products,"rules",rules(),"groups",db.rows("SELECT * FROM farm_group ORDER BY name"),"baskets",db.rows("SELECT * FROM basket_type ORDER BY name"),"plots",db.rows("SELECT * FROM farm_plot ORDER BY name"),"today",LocalDate.now(ZoneId.of("Asia/Shanghai")).toString(),"user",a));
+        result.put("farmState",db.one("SELECT * FROM farm_state WHERE id=1"));
+        return result;
     }
     public Object save(String kind,Map<String,Object> body,Actor a){
-        if(!Set.of("workers","categories","products","users","groups","baskets","plots","grossWeights").contains(kind))throw new Problem(404,"未知资料类型");
+        if(!Set.of("workers","categories","products","users","groups","baskets","plots").contains(kind))throw new Problem(404,"未知资料类型");
         String entity=Objects.toString(body.get("id"),id()),name=Objects.toString(body.get("name"),"").trim();
         if(name.isBlank()||name.length()>80)throw new Problem(400,"名称应为 1 至 80 个字符");
         boolean active=!Boolean.FALSE.equals(body.get("active"));
         return db.tx.execute(status->{
-            String table=switch(kind){case "workers"->"worker";case "categories"->"category";case "products"->"product";case "groups"->"farm_group";case "baskets"->"basket_type";case "grossWeights"->"gross_weight";case "plots"->"farm_plot";default->"farm_user";};
+            String table=switch(kind){case "workers"->"worker";case "categories"->"category";case "products"->"product";case "groups"->"farm_group";case "baskets"->"basket_type";case "plots"->"farm_plot";default->"farm_user";};
             Object before=db.rows("SELECT "+(kind.equals("users")?"id,username,display_name,role,active":"*")+" FROM "+table+" WHERE id=?",entity);
             boolean present=db.exists("SELECT id FROM "+table+" WHERE id=?",entity);
             switch(kind){
@@ -36,8 +38,21 @@ public class Catalog {
                     if(!group.isBlank()&&!group.equals(previousGroup)&&!db.exists("SELECT id FROM farm_group WHERE id=? AND active=TRUE",group))throw new Problem(400,"请选择启用的班组");
                     if(present)db.jdbc.update("UPDATE worker SET code=?,name=?,phone=?,active=?,group_id=? WHERE id=?",code,name,phone,active,group,entity);else db.jdbc.update("INSERT INTO worker(id,code,name,phone,active,group_id) VALUES(?,?,?,?,?,?)",entity,code,name,phone,active,group);}
                 case "groups"->{if(present)db.jdbc.update("UPDATE farm_group SET name=?,active=? WHERE id=?",name,active,entity);else db.jdbc.update("INSERT INTO farm_group(id,name,active) VALUES(?,?,?)",entity,name,active);}
-                case "plots"->{if(present)db.jdbc.update("UPDATE farm_plot SET name=?,active=? WHERE id=?",name,active,entity);else db.jdbc.update("INSERT INTO farm_plot(id,name,active) VALUES(?,?,?)",entity,name,active);}
-                case "baskets","grossWeights"->{
+                case "plots"->{
+                    if(!a.admin()&&(!active||present&&!flag(db.one("SELECT active FROM farm_plot WHERE id=?",entity).get("active"))))throw new Problem(403,"记录员只能新增和编辑启用中的地块资料");
+                    java.math.BigDecimal area=null;
+                    if(!Objects.toString(body.get("areaM2"),"").isBlank())try{
+                        area=new java.math.BigDecimal(body.get("areaM2").toString());
+                        if(area.signum()<=0||area.scale()>6||area.compareTo(new java.math.BigDecimal("1000000000"))>0)throw new Exception();
+                    }catch(Exception e){throw new Problem(400,"地块实际面积应大于零，最多六位小数，且不超过10亿平方米");}
+                    if(present){
+                        int revision;
+                        try{revision=new java.math.BigDecimal(Objects.toString(body.get("revision"),"")).intValueExact();}
+                        catch(Exception e){throw new Problem(409,"地块资料已更新，请刷新后核对，未覆盖他人的修改");}
+                        if(db.jdbc.update("UPDATE farm_plot SET name=?,active=?,area_m2=COALESCE(?,area_m2),revision=revision+1 WHERE id=? AND revision=?",name,active,area,entity,revision)!=1)throw new Problem(409,"地块资料已更新，请刷新后核对，未覆盖他人的修改");
+                    }else db.jdbc.update("INSERT INTO farm_plot(id,name,active,area_m2) VALUES(?,?,?,?)",entity,name,active,area);
+                }
+                case "baskets"->{
                     java.math.BigDecimal weight;
                     try{weight=new java.math.BigDecimal(Objects.toString(body.get("weightKg"),""));}catch(Exception e){throw new Problem(400,"请填写配置重量（公斤）");}
                     if(weight.signum()<=0||weight.scale()>6||weight.compareTo(new java.math.BigDecimal("10000"))>0)throw new Problem(400,"重量应大于零、最多六位小数且不超过一万公斤");

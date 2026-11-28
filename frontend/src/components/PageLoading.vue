@@ -1,0 +1,1 @@
+<template><section class="panel list-loading page-loading" role="status" aria-busy="true"><p>正在打开页面…</p><div class="loading-line"/><div class="loading-line"/><div class="loading-line"/></section></template>

@@ -1,0 +1,85 @@
+{
+  "kind": "one-time interface boundaries; accepted response mocked; offline queue in isolated browser only; no server business writes",
+  "facts": [
+    {
+      "name": "cancel worker search restores original selection",
+      "ok": true
+    },
+    {
+      "name": "worker search preserves note",
+      "ok": true
+    },
+    {
+      "name": "touch pointer down does not select or close list",
+      "ok": true
+    },
+    {
+      "name": "unconfirmed worker search cannot submit",
+      "ok": true
+    },
+    {
+      "name": "no request for unconfirmed worker",
+      "ok": true
+    },
+    {
+      "name": "save in flight disables closing",
+      "ok": true
+    },
+    {
+      "name": "save in flight removes discard prompt",
+      "ok": true
+    },
+    {
+      "name": "continuous accepted response receipt",
+      "ok": true
+    },
+    {
+      "name": "continuous clears worker",
+      "ok": true
+    },
+    {
+      "name": "continuous focuses next worker",
+      "ok": true
+    },
+    {
+      "name": "successful continuous form closes without dirty warning",
+      "ok": true
+    },
+    {
+      "name": "dialog close restores trigger focus",
+      "ok": true
+    },
+    {
+      "name": "monthly preview retains explicit formal issue action",
+      "ok": true
+    },
+    {
+      "name": "daily complete table visible in print",
+      "ok": true
+    },
+    {
+      "name": "daily phone summary absent from print",
+      "ok": true
+    },
+    {
+      "name": "old observation task excluded after consent restarts",
+      "ok": true
+    },
+    {
+      "name": "continuous offline receipt distinct from accepted",
+      "ok": true
+    },
+    {
+      "name": "accepted submission was browser intercepted",
+      "ok": true
+    },
+    {
+      "name": "no business write forwarded or requested",
+      "ok": true
+    },
+    {
+      "name": "no runtime error in boundary inspection",
+      "ok": true
+    }
+  ]
+}

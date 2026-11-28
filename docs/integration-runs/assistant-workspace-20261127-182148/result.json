@@ -1,0 +1,23 @@
+{
+  "environment": "official DeepSeek; synthetic data only",
+  "started": "2026-11-27T18:21:48.166068+08:00",
+  "search": {
+    "status": 200,
+    "results": 1
+  },
+  "upload": {
+    "status": 200,
+    "format": "csv"
+  },
+  "chat": {
+    "status": 200,
+    "completed": true,
+    "answer": "7",
+    "thinkingCharacters": 73,
+    "quantityCorrect": true
+  },
+  "status": "PASS",
+  "fileCleanup": {
+    "status": 200
+  }
+}

@@ -16,8 +16,11 @@ public class Auth {
     public Auth(Store db){this.db=db;}
     public static String hash(String value){try{return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(value.getBytes(StandardCharsets.UTF_8)));}catch(Exception e){throw new IllegalStateException(e);}}
     public Actor actor(HttpServletRequest request){
-        String header=request.getHeader("Authorization");if(header==null||!header.startsWith("Bearer "))throw new Problem(401,"请先登录");
-        var rows=db.rows("SELECT u.* FROM farm_user u JOIN auth_session s ON s.user_id=u.id WHERE s.token_hash=? AND s.expires_at>CURRENT_TIMESTAMP AND u.active=TRUE",hash(header.substring(7)));
+        return bearer(request.getHeader("Authorization"));
+    }
+    Actor bearer(String header){
+        if(header==null||!header.startsWith("Bearer "))throw new Problem(401,"请先登录");
+        var rows=db.rows("SELECT u.id,u.username,u.display_name,u.role FROM farm_user u JOIN auth_session s ON s.user_id=u.id WHERE s.token_hash=? AND s.expires_at>CURRENT_TIMESTAMP AND u.active=TRUE",hash(header.substring(7)));
         if(rows.isEmpty())throw new Problem(401,"登录已过期，请重新登录；本机待同步记录仍保留");
         var u=rows.getFirst();return new Actor(str(u,"id"),str(u,"username"),str(u,"display_name"),str(u,"role"));
     }

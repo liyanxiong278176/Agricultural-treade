@@ -1,0 +1,77 @@
+{
+  "kind": "single samples, simulated browser profiles, current version only; not real user p75 or before/after causal evidence; CLS is observed-window sum",
+  "samples": [
+    {
+      "width": 1280,
+      "network": "local",
+      "navigation": "cold",
+      "cpuRate": 1,
+      "observedReadyMs": 950,
+      "lcpMs": 564,
+      "clsWindowSum": 0.00002773488759994507,
+      "entryScriptBytes": 97084,
+      "renderedWidth": 1280,
+      "documentWidth": 1280
+    },
+    {
+      "width": 1280,
+      "network": "local",
+      "navigation": "warm",
+      "cpuRate": 1,
+      "observedReadyMs": 821,
+      "lcpMs": 72,
+      "clsWindowSum": 0.00002773488759994507,
+      "entryScriptBytes": 277236,
+      "renderedWidth": 1280,
+      "documentWidth": 1280
+    },
+    {
+      "width": 1280,
+      "network": "simulated-weak",
+      "navigation": "cold",
+      "cpuRate": 4,
+      "observedReadyMs": 4179,
+      "lcpMs": 1540,
+      "clsWindowSum": 0.00002773488759994507,
+      "entryScriptBytes": 97084,
+      "renderedWidth": 1280,
+      "documentWidth": 1280
+    },
+    {
+      "width": 375,
+      "network": "local",
+      "navigation": "cold",
+      "cpuRate": 1,
+      "observedReadyMs": 920,
+      "lcpMs": 168,
+      "clsWindowSum": 0.00007200490184183068,
+      "entryScriptBytes": 97084,
+      "renderedWidth": 375,
+      "documentWidth": 375
+    },
+    {
+      "width": 375,
+      "network": "local",
+      "navigation": "warm",
+      "cpuRate": 1,
+      "observedReadyMs": 812,
+      "lcpMs": 56,
+      "clsWindowSum": 0.00007200490184183068,
+      "entryScriptBytes": 277236,
+      "renderedWidth": 375,
+      "documentWidth": 375
+    },
+    {
+      "width": 375,
+      "network": "simulated-weak",
+      "navigation": "cold",
+      "cpuRate": 4,
+      "observedReadyMs": 4208,
+      "lcpMs": 1544,
+      "clsWindowSum": 0.00007200490184183068,
+      "entryScriptBytes": 97084,
+      "renderedWidth": 375,
+      "documentWidth": 375
+    }
+  ]
+}

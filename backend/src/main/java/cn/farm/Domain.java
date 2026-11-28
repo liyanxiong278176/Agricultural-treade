@@ -19,13 +19,15 @@ public final class Domain {
     public record Inputs(Map<String,BigDecimal> quantities,BigDecimal totalWeight,String weightUnit,@JsonInclude(JsonInclude.Include.NON_NULL) Map<String,Weighing> weighings) {
         public Inputs(Map<String,BigDecimal> quantities,BigDecimal totalWeight,String weightUnit){this(quantities,totalWeight,weightUnit,null);}
     }
-    public record Entry(String mode,String groupId,Inputs inputs,@JsonInclude(JsonInclude.Include.NON_NULL) String plotId,@JsonInclude(JsonInclude.Include.NON_NULL) String targetPlotId,@JsonInclude(JsonInclude.Include.NON_NULL) String targetGroupId) {
+    public record Entry(String mode,String groupId,Inputs inputs,@JsonInclude(JsonInclude.Include.NON_NULL) String plotId,@JsonInclude(JsonInclude.Include.NON_NULL) String targetPlotId,@JsonInclude(JsonInclude.Include.NON_NULL) String targetGroupId,@JsonInclude(JsonInclude.Include.NON_NULL) String batchId,@JsonInclude(JsonInclude.Include.NON_NULL) String targetBatchId) {
+        public Entry(String mode,String groupId,Inputs inputs,String plotId,String targetPlotId,String targetGroupId){this(mode,groupId,inputs,plotId,targetPlotId,targetGroupId,null,null);}
         public Entry(String mode,String groupId,Inputs inputs){this(mode,groupId,inputs,null,null,null);}
         public Entry(String mode,String groupId,Inputs inputs,String plotId,String targetPlotId){this(mode,groupId,inputs,plotId,targetPlotId,null);}
     }
     public record Part(String label,String type,BigDecimal quantity,BigDecimal rate,BigDecimal amount) {}
     public record Quote(BigDecimal amount,List<Part> parts,BigDecimal remainderKg) {}
-    public record Operation(String operationId,String action,String recordId,String workerId,LocalDate workDate,String period,String productId,Inputs inputs,String note,Integer version,String reason,@JsonInclude(JsonInclude.Include.NON_NULL) Entry entry) {
+    public record Operation(String operationId,String action,String recordId,String workerId,LocalDate workDate,String period,String productId,Inputs inputs,String note,Integer version,String reason,@JsonInclude(JsonInclude.Include.NON_NULL) Entry entry,@JsonInclude(JsonInclude.Include.NON_NULL) String epoch) {
+        public Operation(String operationId,String action,String recordId,String workerId,LocalDate workDate,String period,String productId,Inputs inputs,String note,Integer version,String reason,Entry entry){this(operationId,action,recordId,workerId,workDate,period,productId,inputs,note,version,reason,entry,null);}
         public Operation(String operationId,String action,String recordId,String workerId,LocalDate workDate,String period,String productId,Inputs inputs,String note,Integer version,String reason){this(operationId,action,recordId,workerId,workDate,period,productId,inputs,note,version,reason,null);}
     }
     public record Result(String status,String message,Map<String,Object> record) {}

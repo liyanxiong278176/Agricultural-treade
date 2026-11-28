@@ -1,0 +1,23 @@
+[
+  {
+    "month": "2026-08",
+    "total": 2415.83,
+    "workers": 8,
+    "version": 1,
+    "id": "21d0d501-14a4-4ddb-bb27-23007fc80e21"
+  },
+  {
+    "month": "2026-09",
+    "total": 2538.08,
+    "workers": 8,
+    "version": 1,
+    "id": "7e74b40b-a366-4949-aae9-a275bd00c595"
+  },
+  {
+    "month": "2026-10",
+    "total": 2452.73,
+    "workers": 8,
+    "version": 1,
+    "id": "8e4446a0-598d-4686-a3fe-98ee18ed3a6e"
+  }
+]

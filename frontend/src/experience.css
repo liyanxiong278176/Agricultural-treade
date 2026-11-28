@@ -1,0 +1,80 @@
+/* Key task refinements. Print templates retain the existing business layout. */
+@media screen {
+  :root {--control-radius:8px;--panel-radius:12px;--space-field:16px;--space-section:24px;--shadow-panel:0 2px 6px #20352d08;--shadow-overlay:0 16px 48px #20352d26}
+  button,input,select,textarea {border-radius:var(--control-radius)}
+  input::placeholder,textarea::placeholder {color:var(--muted);opacity:1}
+  .page-footer {color:var(--muted)}
+  .panel,.summary-card {border-radius:var(--panel-radius);box-shadow:var(--shadow-panel)}
+  .editor-fields {border:0;padding:0;margin:0;min-width:0}
+  .editor-context {position:sticky;top:-27px;z-index:4;background:#edf4ef;border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin-bottom:16px;display:grid;gap:3px;font-size:13px;box-shadow:0 2px 6px #20352d08}
+  .editor-context span {color:var(--muted)}
+  .discard-prompt {display:block}.discard-prompt p{margin-top:0}.last-receipt {font-size:13px;line-height:1.65}
+  .worker-picker {position:relative;min-width:0;margin-bottom:16px}
+  .worker-picker>label {margin-bottom:0}.worker-picker-input {display:flex;gap:6px;align-items:center}.worker-picker-input input{min-width:0;flex:1}.worker-picker-input button{margin-top:7px;flex-shrink:0}
+  .worker-options {position:absolute;top:75px;left:0;right:0;max-height:240px;overflow:auto;z-index:8;list-style:none;margin:0;padding:5px;background:#fff;border:1px solid #81a895;border-radius:8px;box-shadow:var(--shadow-overlay)}
+  .worker-options li {min-height:44px;padding:10px;cursor:pointer;border-radius:5px;overflow-wrap:anywhere}
+  .worker-options li.highlighted {background:#e8f2ec;outline:1px solid #195c48}
+  .worker-options li[aria-selected=true] {font-weight:700;color:var(--green)}
+  .worker-options small {display:block}
+  .record-actions {display:flex;align-items:center;gap:8px;white-space:nowrap}
+  .record-actions>.compact {min-height:44px}
+  .record-action-menu {position:fixed;width:240px;overflow:auto;z-index:75;padding:8px;border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow-overlay);background:white;display:grid;gap:4px}
+  .record-action-menu>button,.record-action-menu .danger-action>button {width:100%;justify-content:flex-start;min-height:44px;border-color:transparent}
+  .danger-action {border-top:1px solid var(--line);padding-top:8px;margin-top:4px}.danger-action p{margin:0 8px 4px;font-size:13px;white-space:normal}
+  .ledger-table td {vertical-align:middle}
+  .ledger-table th:last-child,.ledger-table td:last-child {min-width:190px}
+  .ledger-toolbar .advanced-filters {display:flex;align-items:end;gap:12px;flex:1 1 100%;flex-wrap:wrap;min-width:0}
+  .advanced-filters>label {flex:1 1 140px;margin:0;min-width:0}.advanced-filters>.check-label{flex:0 0 auto;min-height:44px}
+  .ledger-toolbar .filter-actions {flex:0 0 auto}.filter-summary {flex:1 1 100%;font-size:13px;color:var(--muted);margin:0}
+  .more-filters-toggle,.mobile-summary,.mobile-view-switch {display:none}
+  .summary-card {background:#fff;border:1px solid var(--line);padding:16px;margin-bottom:12px;min-width:0}
+  .summary-card header {display:flex;align-items:flex-start;justify-content:space-between;gap:12px}.summary-card header strong{font-size:17px}.summary-card small{display:block;color:var(--muted);font-size:13px;line-height:1.6}
+  .summary-card>p {display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:12px 0}.summary-card .amount{font-size:20px;white-space:nowrap}
+  .summary-card .summary-quantity{display:block;font-size:16px;font-weight:600}.summary-card details{margin:12px 0}.summary-card details p{font-size:14px;overflow-wrap:anywhere}
+  .summary-card dl {margin:12px 0}.summary-card dt{color:var(--muted);font-size:13px}.summary-card dd{margin:4px 0 12px;font-size:15px;overflow-wrap:anywhere}
+  .summary-card .record-actions{justify-content:flex-end;margin-top:12px}
+  .summary-card.deleted,.ledger-table tr.deleted {opacity:1;background:#f4f5f3}
+  summary {cursor:pointer;min-height:44px;padding:10px 0;line-height:1.6}
+  .help-details {margin:0 0 16px}.help-details p{margin:0 0 12px;font-size:14px}.history-panel>summary{font-size:16px;font-weight:650;color:var(--ink)}
+  .payroll-summary {display:flex;align-items:center;justify-content:space-between;gap:24px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:20px 24px;margin-bottom:16px}
+  .payroll-summary span{display:block;font-size:14px;color:var(--muted)}.payroll-summary strong{display:block;font-size:30px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.payroll-summary p{margin:0;font-size:13px;color:var(--muted)}
+  .payroll-screen>.list-query {display:flex;gap:12px;align-items:end;flex-wrap:wrap;margin:20px 0}.payroll-screen>.list-query>label{flex:1 1 200px;margin:0;min-width:0}
+  .two-column{align-items:start}
+  .list-empty {padding:24px 16px;border:1px dashed var(--line);border-radius:8px;margin:12px 0;color:var(--muted)}.list-empty>p{margin:0 0 12px}.list-empty .button-row{justify-content:flex-start}
+  .list-loading {min-height:180px;padding:24px;border:1px solid var(--line);border-radius:12px;background:white;margin-bottom:12px;color:var(--muted)}.loading-line{height:18px;background:#e8f0eb;border-radius:5px;margin-top:18px}.loading-line:nth-last-child(1){width:65%}
+  .page-loading {min-height:max(180px,calc(100dvh - 145px))}
+  .pagination {gap:8px;flex-wrap:wrap}.pagination>span {font-size:13px}.pagination label{margin:0}
+  .data-list>.notice {justify-content:space-between;flex-wrap:wrap}
+  .experience-panel {font-size:13px;color:var(--muted);border-top:1px solid var(--line);margin-top:24px;padding-top:8px}.experience-panel p{max-width:70ch}.experience-panel small{display:block;margin-top:12px;font-size:13px}.experience-panel .check-label{margin:16px 0}
+  .chart-data {margin-top:20px}.chart-data table {white-space:normal}
+  .chart {position:relative}.chart[aria-busy=true]::before {content:'正在准备统计图…';position:absolute;inset:0;display:grid;place-items:center;color:var(--muted);font-size:14px;background:#f8faf8}
+  [role=dialog] h2:focus {outline:3px solid var(--gold);outline-offset:4px}
+}
+@media screen and (max-width:800px){
+  input,select,textarea,.modal input,.modal select,.modal textarea {font-size:16px}
+  input::placeholder,textarea::placeholder {font-size:14px}
+  .muted,.page-intro .muted,.stat>small,.notice,.modal-actions p,.quantity-panel>.muted,.weight-field small{font-size:13px}
+  .segmented button,.ledger-toolbar .segmented button,.record-actions>.compact,.compact {min-height:44px}
+  .check-label {min-height:44px}.check-label input{flex-shrink:0}.check-label {padding-block:8px}
+  .editor-context {top:-21px}.worker-options{top:75px;max-height:210px}
+  .quantity-panel input[type=number]{font-size:24px}
+  .payroll-summary {padding:16px;gap:16px}.payroll-summary strong{font-size:27px}
+  .list-query .button-row{flex-wrap:wrap;gap:8px}.list-query input{max-width:100%}
+}
+@media screen and (max-width:600px){
+  .mobile-view-switch {display:flex;gap:8px;margin:12px 0}.mobile-view-switch button{flex:1}.mobile-view-switch button[aria-pressed=true]{background:var(--leaf-soft);border-color:var(--green);color:var(--green)}
+  .mobile-summary {display:block}.mobile-summary.summary-hidden {display:none}
+  .responsive-data-table {display:none}.responsive-data-table.show-full-table {display:block}
+  .more-filters-toggle {display:inline-flex}
+  .ledger-toolbar .advanced-filters {display:none}.ledger-toolbar .advanced-filters.filters-open{display:flex}
+  .ledger-toolbar .advanced-filters>label{flex:1 1 calc(50% - 12px)}
+  .ledger-toolbar .filter-actions{flex:1;justify-content:flex-end}
+  .ledger-toolbar>.search-box {flex-basis:100%}.ledger-toolbar>.segmented{flex-basis:100%}
+  .ledger-table td .record-actions {flex-direction:row;gap:6px}.ledger-table th:last-child,.ledger-table td:last-child{min-width:190px}
+  .payroll-screen>.list-query>label{flex:1 1 calc(50% - 12px)}.payroll-screen>.list-query>.button-row{flex:1 1 100%}
+  .payroll-summary{align-items:flex-start;flex-direction:column;gap:8px}
+  .field-banner {min-height:0;padding:16px 18px}.field-banner h2{font-size:19px;margin:6px 0}.field-banner .overview-message>p{display:none}.overview-message>button{margin-top:10px}
+  .daily-print-area>h2{font-size:20px}.daily-print-area>p{font-size:13px}
+}
+@media print{.mobile-summary,.mobile-view-switch,.experience-panel,.record-action-menu,.help-details{display:none!important}.responsive-data-table{display:block!important}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}

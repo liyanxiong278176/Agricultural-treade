@@ -16,13 +16,13 @@ import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 public class Api {
     final Auth auth;final Catalog catalog;final Ledger ledger;final Payroll payroll;final Pricing pricing;final Store db;final DailyReview daily;
     public Api(Auth auth,Catalog catalog,Ledger ledger,Payroll payroll,Pricing pricing,Store db,DailyReview daily){this.auth=auth;this.catalog=catalog;this.ledger=ledger;this.payroll=payroll;this.pricing=pricing;this.db=db;this.daily=daily;}
-    record Login(String username,String password){} record Publish(String productId,LocalDate effectiveDate,Rule rule,String reason,String scope){} record Trial(Rule rule,Inputs inputs){} record Pay(String id,String workerId,String month,BigDecimal amount,String method,String note){}
+    record Login(String username,String password){} record Publish(String productId,LocalDate effectiveDate,Rule rule,String reason,String scope){} record Trial(Rule rule,Inputs inputs){}
     @GetMapping("/health") public Object health(){return Map.of("status","ok");}
     @PostMapping("/login") public Object login(@RequestBody Login body){return auth.login(body.username(),body.password());}
     @PostMapping("/logout") public Object logout(HttpServletRequest req){auth.actor(req);db.jdbc.update("DELETE FROM auth_session WHERE token_hash=?",Auth.hash(req.getHeader("Authorization").substring(7)));return Map.of("ok",true);}
     @GetMapping("/bootstrap") public Object bootstrap(HttpServletRequest req){return catalog.bootstrap(auth.actor(req));}
     @GetMapping("/users") public Object users(HttpServletRequest req){auth.admin(req);return db.rows("SELECT id,username,display_name,role,active FROM farm_user ORDER BY username");}
-    @PostMapping("/catalog/{kind}") public Object save(@PathVariable String kind,@RequestBody Map<String,Object> body,HttpServletRequest req){Actor actor=auth.actor(req);if(!Set.of("baskets","grossWeights").contains(kind)&&!actor.admin())throw new Problem(403,"只有老板可以维护该资料");return catalog.save(kind,body,actor);}
+    @PostMapping("/catalog/{kind}") public Object save(@PathVariable String kind,@RequestBody Map<String,Object> body,HttpServletRequest req){Actor actor=auth.actor(req);if(!Set.of("baskets","plots").contains(kind)&&!actor.admin())throw new Problem(403,"只有老板可以维护该资料");return catalog.save(kind,body,actor);}
     @PostMapping("/rules/trial") public Object trial(@RequestBody Trial body,HttpServletRequest req){auth.admin(req);return pricing.calculate(body.rule(),body.inputs());}
     @PostMapping("/rules") public Object publish(@RequestBody Publish body,HttpServletRequest req){Actor a=auth.admin(req);if(body.effectiveDate()==null||body.effectiveDate().isBefore(LocalDate.of(2000,1,1)))throw new Problem(400,"规则生效日期无效");return catalog.publish(body.productId(),body.effectiveDate(),body.rule(),body.reason(),body.scope()==null?"FROM_DATE":body.scope(),a);}
     @GetMapping("/records") public Object records(@RequestParam String month,HttpServletRequest req){return ledger.list(auth.actor(req),month);}
@@ -36,20 +36,28 @@ public class Api {
         List<Object> results=new ArrayList<>();for(Operation op:ops){try{results.add(Map.of("operationId",op.operationId(),"result",ledger.apply(op,a)));}catch(Problem e){results.add(Map.of("operationId",Objects.toString(op.operationId(),""),"result",Map.of("status","REJECTED","message",e.getMessage())));}}
         return results;
     }
-    @GetMapping("/payroll") public Object payroll(@RequestParam String month,HttpServletRequest req){auth.admin(req);return payroll.preview(month);}
-    @PostMapping("/payroll/{month}/confirm") public Object confirm(@PathVariable String month,HttpServletRequest req){return payroll.settle(month,auth.admin(req));}
-    @PostMapping("/payments") public Object payment(@RequestBody Pay body,HttpServletRequest req){return payroll.pay(body.id(),body.workerId(),body.month(),body.amount(),body.method(),Objects.toString(body.note(),""),auth.admin(req));}
+    @GetMapping("/payroll") public Object payroll(@RequestParam String month,HttpServletRequest req){auth.actor(req);return payroll.preview(month);}
+    @PostMapping("/payroll/reports") public Payroll.Report capturePayroll(@RequestBody Payroll.Capture capture,HttpServletRequest req){return payroll.capture(capture,auth.admin(req));}
+    @GetMapping("/payroll/reports/{id}") public Payroll.Report payrollReport(@PathVariable String id,HttpServletRequest req){auth.actor(req);return payroll.report(id);}
+    @PostMapping({"/payments","/payroll/{month}/confirm"}) public Object retiredPayrollOperation(HttpServletRequest req){
+        auth.actor(req);throw new Problem(410,"工资付款登记已停用，请使用月度工资核对表");
+    }
     @GetMapping("/audit") public Object audit(HttpServletRequest req){auth.admin(req);return db.rows("SELECT l.*,u.display_name AS actor_name FROM audit_log l JOIN farm_user u ON u.id=l.actor_id ORDER BY l.created_at DESC,l.id DESC LIMIT 500");}
-    @GetMapping("/settlements/{id}/lines") public Object settlementLines(@PathVariable String id,HttpServletRequest req){auth.admin(req);return db.rows("SELECT l.*,w.name AS worker_name FROM settlement_line l JOIN worker w ON w.id=l.worker_id WHERE settlement_id=?",id);}
+    @GetMapping("/settlements/{id}/lines") public Object settlementLines(@PathVariable String id,HttpServletRequest req){auth.actor(req);return db.rows("SELECT l.*,w.name AS worker_name FROM settlement_line l JOIN worker w ON w.id=l.worker_id WHERE settlement_id=?",id);}
     @SuppressWarnings("unchecked")
     @GetMapping("/payroll/export") public ResponseEntity<byte[]> export(@RequestParam String month,@RequestParam Map<String,String> filters,HttpServletRequest req)throws IOException {
-        auth.admin(req);Map<String,Object> data=payroll.preview(month);
+        auth.actor(req);
         try(var book=new XSSFWorkbook();var out=new ByteArrayOutputStream()){
-            var sheet=book.createSheet("工资汇总");String[] headers={"工号","姓名","计件数量(筐)","计重数量(公斤)","当前核算","已确认应发","待补结算差额","已付","未付"};var head=sheet.createRow(0);for(int i=0;i<headers.length;i++)head.createCell(i).setCellValue(headers[i]);
-            String search=filters.getOrDefault("q","").trim().toLowerCase(Locale.ROOT),state=filters.getOrDefault("status","");
-            var selected=((List<Map<String,Object>>)data.get("workers")).stream().filter(w->(str(w,"name")+str(w,"code")).toLowerCase(Locale.ROOT).contains(search)).filter(w->{int sign=((BigDecimal)w.get("unpaid")).signum();return state.equals("UNPAID")?sign>0:state.equals("PAID")?sign==0:state.equals("OVERPAID")?sign<0:true;}).toList();
-            var selectedWorkers=new HashSet<String>();selected.forEach(w->selectedWorkers.add(str(w,"workerId")));
-            int n=1;for(var w:selected){var row=sheet.createRow(n++);String[] keys={"code","name","pieces","weightKg","earned","confirmed","pending","paid","unpaid"};for(int i=0;i<keys.length;i++){var cell=row.createCell(i);Object value=w.get(keys[i]);if(value instanceof BigDecimal b)cell.setCellValue(b.doubleValue());else cell.setCellValue(Objects.toString(value,""));}}
+            var sheet=book.createSheet("工资汇总");String[] headers={"工号","姓名","采摘筐数","采摘公斤数","应发工资","签名","签字日期"};var head=sheet.createRow(0);for(int i=0;i<headers.length;i++)head.createCell(i).setCellValue(headers[i]);
+            String search=filters.getOrDefault("q","").trim().toLowerCase(Locale.ROOT);
+            var selected=payroll.rows(month).stream().filter(w->(w.name()+w.code()).toLowerCase(Locale.ROOT).contains(search)).toList();
+            var selectedWorkers=new HashSet<String>();selected.forEach(w->selectedWorkers.add(w.workerId()));
+            int n=1;for(var w:selected){
+                var row=sheet.createRow(n++);row.createCell(0).setCellValue(w.code());row.createCell(1).setCellValue(w.name());
+                row.createCell(2).setCellValue(w.pieces().doubleValue());row.createCell(3).setCellValue(w.weightKg().doubleValue());
+                row.createCell(4).setCellValue(w.earned().doubleValue());row.createCell(5);row.createCell(6);
+            }
+            var total=sheet.createRow(n);total.createCell(0).setCellValue("应发合计");total.createCell(4).setCellValue(Payroll.total(selected).doubleValue());
             for(int i=0;i<headers.length;i++)sheet.setColumnWidth(i,i<2?4500:6000);sheet.createFreezePane(0,1);
             var details=book.createSheet("已确认结算快照");String[] dh={"结算ID","类型","工人","原记录ID","本次确认金额","确认时间","快照"};var dr=details.createRow(0);for(int i=0;i<dh.length;i++)dr.createCell(i).setCellValue(dh[i]);
             var rows=db.rows("SELECT l.*,s.kind,s.created_at,w.name AS worker_name FROM settlement_line l JOIN settlement s ON s.id=l.settlement_id JOIN worker w ON w.id=l.worker_id WHERE s.month_key=? ORDER BY s.created_at",month);int ix=1;for(var l:rows){if(!selectedWorkers.contains(str(l,"worker_id")))continue;var row=details.createRow(ix++);String[] dk={"settlement_id","kind","worker_name","record_id","amount","created_at","snapshot_json"};for(int i=0;i<dk.length;i++)row.createCell(i).setCellValue(Objects.toString(l.get(dk[i]),""));}for(int i=0;i<dh.length;i++)details.setColumnWidth(i,6000);

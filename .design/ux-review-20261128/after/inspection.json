@@ -1,0 +1,194 @@
+{
+  "kind": "one-time directed interface inspection; no business writes; not a regression suite",
+  "facts": [
+    {
+      "name": "overview no page overflow 1280",
+      "ok": true
+    },
+    {
+      "name": "overview no page overflow 768",
+      "ok": true
+    },
+    {
+      "name": "overview no page overflow 375",
+      "ok": true
+    },
+    {
+      "name": "ledger no page overflow 1280",
+      "ok": true
+    },
+    {
+      "name": "ledger no page overflow 768",
+      "ok": true
+    },
+    {
+      "name": "ledger no page overflow 375",
+      "ok": true
+    },
+    {
+      "name": "daily no page overflow 1280",
+      "ok": true
+    },
+    {
+      "name": "daily no page overflow 768",
+      "ok": true
+    },
+    {
+      "name": "daily no page overflow 375",
+      "ok": true
+    },
+    {
+      "name": "payroll no page overflow 1280",
+      "ok": true
+    },
+    {
+      "name": "payroll no page overflow 768",
+      "ok": true
+    },
+    {
+      "name": "payroll no page overflow 375",
+      "ok": true
+    },
+    {
+      "name": "compact desktop rows",
+      "ok": true,
+      "rowHeights": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+      ]
+    },
+    {
+      "name": "mobile summary default",
+      "ok": true
+    },
+    {
+      "name": "mobile advanced filters collapsed",
+      "ok": true
+    },
+    {
+      "name": "expand advanced filters",
+      "ok": true
+    },
+    {
+      "name": "mobile full table toggle",
+      "ok": true
+    },
+    {
+      "name": "more actions visible",
+      "ok": true
+    },
+    {
+      "name": "more actions escape",
+      "ok": true
+    },
+    {
+      "name": "dialog initial focus inside",
+      "ok": true
+    },
+    {
+      "name": "dialog tab remains inside",
+      "ok": true
+    },
+    {
+      "name": "search worker keyboard selection",
+      "ok": true
+    },
+    {
+      "name": "editor-weight no page overflow 375",
+      "ok": true
+    },
+    {
+      "name": "mobile worker input 16px",
+      "ok": true
+    },
+    {
+      "name": "dirty close protection",
+      "ok": true
+    },
+    {
+      "name": "dirty continue retains quantity",
+      "ok": true
+    },
+    {
+      "name": "discard closes without submission",
+      "ok": true
+    },
+    {
+      "name": "payroll filtered range",
+      "ok": true
+    },
+    {
+      "name": "payroll all-worker preview label",
+      "ok": true
+    },
+    {
+      "name": "no pagination for zero results",
+      "ok": true
+    },
+    {
+      "name": "payroll-empty no page overflow 375",
+      "ok": true
+    },
+    {
+      "name": "daily error has no contradictory rows",
+      "ok": true
+    },
+    {
+      "name": "daily error disables print",
+      "ok": true
+    },
+    {
+      "name": "daily error has no sign action",
+      "ok": true
+    },
+    {
+      "name": "daily-error no page overflow 375",
+      "ok": true
+    },
+    {
+      "name": "daily recovers after retry",
+      "ok": true
+    },
+    {
+      "name": "observation default off",
+      "ok": true
+    },
+    {
+      "name": "local task observation captured",
+      "ok": true
+    },
+    {
+      "name": "observation schema excludes identity and business fields",
+      "ok": true
+    },
+    {
+      "name": "clearing observation stops collection",
+      "ok": true
+    },
+    {
+      "name": "no business mutations requested",
+      "ok": true,
+      "count": 0
+    },
+    {
+      "name": "no browser runtime errors",
+      "ok": true,
+      "errors": []
+    }
+  ],
+  "failures": []
+}

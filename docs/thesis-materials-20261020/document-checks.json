@@ -1,0 +1,21 @@
+{
+  "intro_chinese_chars": 1003,
+  "task_chinese_chars": 3123,
+  "proposal_part1_chinese_chars": 3793,
+  "proposal_part2_chinese_chars": 1539,
+  "proposal_parts1_2_chinese_chars": 5332,
+  "task_references": 12,
+  "proposal_references": 15,
+  "task_foreign_papers": 5,
+  "proposal_foreign_papers": 6,
+  "citation_links_with_title_tooltips": 27,
+  "all_citation_targets_exist": true,
+  "reference_first_citation_order_correct": true,
+  "sample_approval_ink_removed": true,
+  "changed_package_parts": [
+    "word/document.xml",
+    "word/settings.xml"
+  ],
+  "original_doc_sha256": "96805e5e6aba82cd063e5e8b4d1f5628f66d55eef6407b358102546c2926ad76",
+  "final_docx_sha256": "3bf7ab19473587eec7505fb2cd9e57645ae8d39c2381cc8d7cb81d8c30c9080a"
+}

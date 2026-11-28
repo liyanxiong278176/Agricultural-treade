@@ -1,0 +1,348 @@
+[
+  {
+    "DOI": "10.1016/j.compag.2022.107133",
+    "error": "HTTP Error 429: Too Many Requests"
+  },
+  {
+    "DOI": "10.1016/j.jrurstud.2021.12.008",
+    "error": "HTTP Error 429: Too Many Requests"
+  },
+  {
+    "DOI": "10.3390/electronics11020239",
+    "title": [
+      "Dairy Farm Management Information Systems"
+    ],
+    "author": [
+      {
+        "ORCID": "https://orcid.org/0000-0003-1066-7127",
+        "authenticated-orcid": false,
+        "given": "Ayalew",
+        "family": "Kassahun",
+        "sequence": "first",
+        "affiliation": [
+          {
+            "name": "Information Technology Group, Wageningen University & Research, 6706 KN Wageningen, The Netherlands"
+          }
+        ],
+        "role": [
+          {
+            "vocabulary": "crossref",
+            "role": "author"
+          }
+        ]
+      },
+      {
+        "ORCID": "https://orcid.org/0000-0002-9050-5242",
+        "authenticated-orcid": false,
+        "given": "Robbin",
+        "family": "Bloo",
+        "sequence": "additional",
+        "affiliation": [
+          {
+            "name": "Information Technology Group, Wageningen University & Research, 6706 KN Wageningen, The Netherlands"
+          }
+        ],
+        "role": [
+          {
+            "vocabulary": "crossref",
+            "role": "author"
+          }
+        ]
+      },
+      {
+        "ORCID": "https://orcid.org/0000-0003-0959-2930",
+        "authenticated-orcid": false,
+        "given": "Cagatay",
+        "family": "Catal",
+        "sequence": "additional",
+        "affiliation": [
+          {
+            "name": "Department of Computer Science and Engineering, Qatar University, Doha 2713, Qatar"
+          }
+        ],
+        "role": [
+          {
+            "vocabulary": "crossref",
+            "role": "author"
+          }
+        ]
+      },
+      {
+        "ORCID": "https://orcid.org/0000-0003-1275-2050",
+        "authenticated-orcid": false,
+        "given": "Alok",
+        "family": "Mishra",
+        "sequence": "additional",
+        "affiliation": [
+          {
+            "name": "Faculty of Logistics, Molde University College—Specialized University in Logistics, 6410 Molde, Norway"
+          }
+        ],
+        "role": [
+          {
+            "vocabulary": "crossref",
+            "role": "author"
+          }
+        ]
+      }
+    ],
+    "published": {
+      "date-parts": [
+        [
+          2022,
+          1,
+          12
+        ]
+      ]
+    },
+    "container-title": [
+      "Electronics"
+    ],
+    "volume": "11",
+    "issue": "2",
+    "page": "239",
+    "article-number": null,
+    "URL": "https://doi.org/10.3390/electronics11020239"
+  },
+  {
+    "DOI": "10.3390/electronics12061485",
+    "title": [
+      "Integration of Farm Financial Accounting and Farm Management Information Systems for Better Sustainability Reporting"
+    ],
+    "author": [
+      {
+        "ORCID": "https://orcid.org/0000-0002-3899-363X",
+        "authenticated-orcid": false,
+        "given": "Krijn",
+        "family": "Poppe",
+        "sequence": "first",
+        "affiliation": [
+          {
+            "name": "Wageningen Economic Research, Wageningen University and Research, 2595 BM The Hague, The Netherlands"
+          }
+        ],
+        "role": [
+          {
+            "vocabulary": "crossref",
+            "role": "author"
+          }
+        ]
+      },
+      {
+        "ORCID": "https://orcid.org/0000-0001-7767-5880",
+        "authenticated-orcid": false,
+        "given": "Hans",
+        "family": "Vrolijk",
+        "sequence": "additional",
+        "affiliation": [
+          {
+            "name": "Wageningen Economic Research, Wageningen University and Research, 2595 BM The Hague, The Netherlands"
+          }
+        ],
+        "role": [
+          {
+            "vocabulary": "crossref",
+            "role": "author"
+          }
+        ]
+      },
+      {
+        "ORCID": "https://orcid.org/0009-0008-3709-3091",
+        "authenticated-orcid": false,
+        "given": "Ivor",
+        "family": "Bosloper",
+        "sequence": "additional",
+        "affiliation": [
+          {
+            "name": "Dacom, 9752 HR Haren, The Netherlands"
+          }
+        ],
+        "role": [
+          {
+            "vocabulary": "crossref",
+            "role": "author"
+          }
+        ]
+      }
+    ],
+    "published": {
+      "date-parts": [
+        [
+          2023,
+          3,
+          21
+        ]
+      ]
+    },
+    "container-title": [
+      "Electronics"
+    ],
+    "volume": "12",
+    "issue": "6",
+    "page": "1485",
+    "article-number": null,
+    "URL": "https://doi.org/10.3390/electronics12061485"
+  },
+  {
+    "DOI": "10.3390/agronomy13102563",
+    "title": [
+      "Web Mapping for Farm Management Information Systems: A Review and Australian Orchard Case Study"
+    ],
+    "author": [
+      {
+        "ORCID": "https://orcid.org/0000-0003-1890-6321",
+        "authenticated-orcid": false,
+        "given": "Hari Krishna",
+        "family": "Dhonju",
+        "sequence": "first",
+        "affiliation": [
+          {
+            "name": "Institute of Future Farming Systems, Central Queensland University, Rockhampton, QLD 4701, Australia"
+          }
+        ],
+        "role": [
+          {
+            "role": "author",
+            "vocabulary": "crossref"
+          }
+        ]
+      },
+      {
+        "ORCID": "https://orcid.org/0000-0002-3033-8622",
+        "authenticated-orcid": false,
+        "given": "Kerry Brian",
+        "family": "Walsh",
+        "sequence": "additional",
+        "affiliation": [
+          {
+            "name": "Institute of Future Farming Systems, Central Queensland University, Rockhampton, QLD 4701, Australia"
+          }
+        ],
+        "role": [
+          {
+            "role": "author",
+            "vocabulary": "crossref"
+          }
+        ]
+      },
+      {
+        "given": "Thakur",
+        "family": "Bhattarai",
+        "sequence": "additional",
+        "affiliation": [
+          {
+            "name": "Institute of Future Farming Systems, Central Queensland University, Rockhampton, QLD 4701, Australia"
+          },
+          {
+            "name": "Thomas Elder Institute, Elders, Adelaide, SA 5000, Australia"
+          }
+        ],
+        "role": [
+          {
+            "role": "author",
+            "vocabulary": "crossref"
+          }
+        ]
+      }
+    ],
+    "published": {
+      "date-parts": [
+        [
+          2023,
+          10,
+          5
+        ]
+      ]
+    },
+    "container-title": [
+      "Agronomy"
+    ],
+    "volume": "13",
+    "issue": "10",
+    "page": "2563",
+    "article-number": null,
+    "URL": "https://doi.org/10.3390/agronomy13102563"
+  },
+  {
+    "DOI": "10.3390/horticulturae10010108",
+    "title": [
+      "Management Information Systems for Tree Fruit—1: A Review"
+    ],
+    "author": [
+      {
+        "ORCID": "https://orcid.org/0000-0003-1890-6321",
+        "authenticated-orcid": false,
+        "given": "Hari Krishna",
+        "family": "Dhonju",
+        "sequence": "first",
+        "affiliation": [
+          {
+            "name": "Institute of Future Farming Systems, Central Queensland University, Rockhampton, QLD 4701, Australia"
+          }
+        ],
+        "role": [
+          {
+            "vocabulary": "crossref",
+            "role": "author"
+          }
+        ]
+      },
+      {
+        "ORCID": "https://orcid.org/0000-0002-3033-8622",
+        "authenticated-orcid": false,
+        "given": "Kerry Brian",
+        "family": "Walsh",
+        "sequence": "additional",
+        "affiliation": [
+          {
+            "name": "Institute of Future Farming Systems, Central Queensland University, Rockhampton, QLD 4701, Australia"
+          }
+        ],
+        "role": [
+          {
+            "vocabulary": "crossref",
+            "role": "author"
+          }
+        ]
+      },
+      {
+        "ORCID": "https://orcid.org/0000-0001-7415-1993",
+        "authenticated-orcid": false,
+        "given": "Thakur",
+        "family": "Bhattarai",
+        "sequence": "additional",
+        "affiliation": [
+          {
+            "name": "Institute of Future Farming Systems, Central Queensland University, Rockhampton, QLD 4701, Australia"
+          },
+          {
+            "name": "Thomas Elder Institute, Adelaide, SA 5000, Australia"
+          }
+        ],
+        "role": [
+          {
+            "vocabulary": "crossref",
+            "role": "author"
+          }
+        ]
+      }
+    ],
+    "published": {
+      "date-parts": [
+        [
+          2024,
+          1,
+          22
+        ]
+      ]
+    },
+    "container-title": [
+      "Horticulturae"
+    ],
+    "volume": "10",
+    "issue": "1",
+    "page": "108",
+    "article-number": null,
+    "URL": "https://doi.org/10.3390/horticulturae10010108"
+  }
+]

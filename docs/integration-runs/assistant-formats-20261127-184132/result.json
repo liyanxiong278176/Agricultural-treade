@@ -1,0 +1,59 @@
+{
+  "environment": "official DeepSeek; five synthetic attachments only",
+  "files": [
+    {
+      "name": "synthetic.csv",
+      "status": 200,
+      "bytes": 25,
+      "purpose": "user_data"
+    },
+    {
+      "name": "synthetic.pdf",
+      "status": 200,
+      "bytes": 1382,
+      "purpose": "rich_layout_recognition"
+    },
+    {
+      "name": "synthetic.docx",
+      "status": 200,
+      "bytes": 36605,
+      "purpose": "rich_layout_recognition"
+    },
+    {
+      "name": "synthetic.xlsx",
+      "status": 200,
+      "bytes": 4862,
+      "purpose": "user_data"
+    },
+    {
+      "name": "synthetic.png",
+      "status": 200,
+      "bytes": 384,
+      "purpose": "user_data"
+    }
+  ],
+  "answer": {
+    "CSV": 7,
+    "PDF": 11,
+    "DOCX": 13,
+    "XLSX": 17,
+    "IMAGE": 3
+  },
+  "expected": {
+    "CSV": 7,
+    "PDF": 11,
+    "DOCX": 13,
+    "XLSX": 17,
+    "IMAGE": 3
+  },
+  "thinkingCharacters": 665,
+  "completed": true,
+  "status": "PASS",
+  "cleanup": [
+    200,
+    200,
+    200,
+    200,
+    200
+  ]
+}

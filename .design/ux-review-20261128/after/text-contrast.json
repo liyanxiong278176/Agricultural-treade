@@ -1,0 +1,631 @@
+{
+  "kind": "sampled key controls/text with computed colors and ancestor backgrounds, not full WCAG certification; rounded for display",
+  "samples": [
+    {
+      "scope": "overview-desktop",
+      "pairs": [
+        {
+          "tag": "BUTTON",
+          "class": "active",
+          "color": "rgb(255, 255, 255)",
+          "background": "25,92,72",
+          "ratio": 7.878,
+          "minimum": 4.5
+        },
+        {
+          "tag": "BUTTON",
+          "class": "",
+          "color": "rgb(83, 108, 95)",
+          "background": "255,255,255",
+          "ratio": 5.71,
+          "minimum": 4.5
+        },
+        {
+          "tag": "BUTTON",
+          "class": "header-logout",
+          "color": "rgb(86, 110, 93)",
+          "background": "247,249,243",
+          "ratio": 5.232,
+          "minimum": 4.5
+        },
+        {
+          "tag": "LABEL",
+          "class": "month-control",
+          "color": "rgb(78, 104, 89)",
+          "background": "243,247,245",
+          "ratio": 5.636,
+          "minimum": 4.5
+        },
+        {
+          "tag": "INPUT",
+          "class": "",
+          "color": "rgb(32, 53, 45)",
+          "background": "255,255,255",
+          "ratio": 13.055,
+          "minimum": 4.5
+        },
+        {
+          "tag": "P",
+          "class": "muted",
+          "color": "rgb(92, 112, 102)",
+          "background": "243,247,245",
+          "ratio": 4.902,
+          "minimum": 4.5
+        },
+        {
+          "tag": "BUTTON",
+          "class": "primary",
+          "color": "rgb(255, 255, 255)",
+          "background": "25,92,72",
+          "ratio": 7.878,
+          "minimum": 4.5
+        },
+        {
+          "tag": "SPAN",
+          "class": "tag light",
+          "color": "rgb(225, 238, 231)",
+          "background": "25,92,72",
+          "ratio": 6.597,
+          "minimum": 4.5
+        },
+        {
+          "tag": "BUTTON",
+          "class": "",
+          "color": "rgb(255, 255, 255)",
+          "background": "41,103,85",
+          "ratio": 6.6,
+          "minimum": 4.5
+        },
+        {
+          "tag": "SPAN",
+          "class": "muted",
+          "color": "rgb(92, 112, 102)",
+          "background": "255,255,255",
+          "ratio": 5.297,
+          "minimum": 4.5
+        },
+        {
+          "tag": "BUTTON",
+          "class": "selected",
+          "color": "rgb(25, 92, 72)",
+          "background": "255,255,255",
+          "ratio": 7.878,
+          "minimum": 4.5
+        },
+        {
+          "tag": "BUTTON",
+          "class": "",
+          "color": "rgb(77, 104, 88)",
+          "background": "234,241,237",
+          "ratio": 5.326,
+          "minimum": 4.5
+        },
+        {
+          "tag": "FOOTER",
+          "class": "page-footer",
+          "color": "rgb(92, 112, 102)",
+          "background": "243,247,245",
+          "ratio": 4.902,
+          "minimum": 4.5
+        }
+      ]
+    },
+    {
+      "scope": "采摘账本",
+      "pairs": [
+        {
+          "tag": "BUTTON",
+          "class": "",
+          "color": "rgb(83, 108, 95)",
+          "background": "255,255,255",
+          "ratio": 5.71,
+          "minimum": 4.5
+        },
+        {
+          "tag": "BUTTON",
+          "class": "active",
+          "color": "rgb(255, 255, 255)",
+          "background": "25,92,72",
+          "ratio": 7.878,
+          "minimum": 4.5
+        },
+        {
+          "tag": "BUTTON",
+          "class": "header-logout",
+          "color": "rgb(86, 110, 93)",
+          "background": "247,249,243",
+          "ratio": 5.232,
+          "minimum": 4.5
+        },
+        {
+          "tag": "LABEL",
+          "class": "month-control",
+          "color": "rgb(78, 104, 89)",
+          "background": "243,247,245",
+          "ratio": 5.636,
+          "minimum": 4.5
+        },
+        {
+          "tag": "INPUT",
+          "class": "",
+          "color": "rgb(32, 53, 45)",
+          "background": "255,255,255",
+          "ratio": 13.055,
+          "minimum": 4.5
+        },
+        {
+          "tag": "P",
+          "class": "muted",
+          "color": "rgb(92, 112, 102)",
+          "background": "243,247,245",
+          "ratio": 4.902,
+          "minimum": 4.5
+        },
+        {
+          "tag": "BUTTON",
+          "class": "",
+          "color": "rgb(53, 83, 72)",
+          "background": "255,255,255",
+          "ratio": 8.46,
+          "minimum": 4.5
+        },
+        {
+          "tag": "BUTTON",
+          "class": "primary",
+          "color": "rgb(255, 255, 255)",
+          "background": "25,92,72",
+          "ratio": 7.878,
+          "minimum": 4.5
+        },
+        {
+          "tag": "INPUT",
+          "class": "placeholder",
+          "color": "rgb(92, 112, 102)",
+          "background": "255,255,255",
+          "ratio": 5.297,
+          "minimum": 4.5
+        },
+        {
+          "tag": "BUTTON",
+          "class": "selected",
+          "color": "rgb(25, 92, 72)",
+          "background": "255,255,255",
+          "ratio": 7.878,
+          "minimum": 4.5
+        },
+        {
+          "tag": "BUTTON",
+          "class": "",
+          "color": "rgb(77, 104, 88)",
+          "background": "234,241,237",
+          "ratio": 5.326,
+          "minimum": 4.5
+        },
+        {
+          "tag": "LABEL",
+          "class": "",
+          "color": "rgb(61, 91, 73)",
+          "background": "255,255,255",
+          "ratio": 7.524,
+          "minimum": 4.5
+        },
+        {
+          "tag": "SELECT",
+          "class": "",
+          "color": "rgb(32, 53, 45)",
+          "background": "255,255,255",
+          "ratio": 13.055,
+          "minimum": 4.5
+        },
+        {
+          "tag": "LABEL",
+          "class": "check-label",
+          "color": "rgb(74, 101, 84)",
+          "background": "255,255,255",
+          "ratio": 6.401,
+          "minimum": 4.5
+        },
+        {
+          "tag": "SPAN",
+          "class": "period-label",
+          "color": "rgb(101, 114, 69)",
+          "background": "255,255,255",
+          "ratio": 5.19,
+          "minimum": 4.5
+        },
+        {
+          "tag": "TD",
+          "class": "numeric amount",
+          "color": "rgb(25, 92, 72)",
+          "background": "255,255,255",
+          "ratio": 7.878,
+          "minimum": 4.5
+        },
+        {
+          "tag": "SPAN",
+          "class": "tag good",
+          "color": "rgb(40, 99, 67)",
+          "background": "229,242,233",
+          "ratio": 6.16,
+          "minimum": 4.5
+        },
+        {
+          "tag": "BUTTON",
+          "class": "compact",
+          "color": "rgb(53, 83, 72)",
+          "background": "255,255,255",
+          "ratio": 8.46,
+          "minimum": 4.5
+        },
+        {
+          "tag": "LABEL",
+          "class": "",
+          "color": "rgb(61, 91, 73)",
+          "background": "243,247,245",
+          "ratio": 6.963,
+          "minimum": 4.5
+        },
+        {
+          "tag": "FOOTER",
+          "class": "page-footer",
+          "color": "rgb(92, 112, 102)",
+          "background": "243,247,245",
+          "ratio": 4.902,
+          "minimum": 4.5
+        }
+      ]
+    },
+    {
+      "scope": "每日核对",
+      "pairs": [
+        {
+          "tag": "BUTTON",
+          "class": "",
+          "color": "rgb(83, 108, 95)",
+          "background": "255,255,255",
+          "ratio": 5.71,
+          "minimum": 4.5
+        },
+        {
+          "tag": "BUTTON",
+          "class": "active",
+          "color": "rgb(255, 255, 255)",
+          "background": "25,92,72",
+          "ratio": 7.878,
+          "minimum": 4.5
+        },
+        {
+          "tag": "BUTTON",
+          "class": "header-logout",
+          "color": "rgb(86, 110, 93)",
+          "background": "247,249,243",
+          "ratio": 5.232,
+          "minimum": 4.5
+        },
+        {
+          "tag": "LABEL",
+          "class": "month-control",
+          "color": "rgb(78, 104, 89)",
+          "background": "243,247,245",
+          "ratio": 5.636,
+          "minimum": 4.5
+        },
+        {
+          "tag": "INPUT",
+          "class": "",
+          "color": "rgb(32, 53, 45)",
+          "background": "255,255,255",
+          "ratio": 13.055,
+          "minimum": 4.5
+        },
+        {
+          "tag": "P",
+          "class": "muted",
+          "color": "rgb(92, 112, 102)",
+          "background": "243,247,245",
+          "ratio": 4.902,
+          "minimum": 4.5
+        },
+        {
+          "tag": "BUTTON",
+          "class": "",
+          "color": "rgb(53, 83, 72)",
+          "background": "255,255,255",
+          "ratio": 8.46,
+          "minimum": 4.5
+        },
+        {
+          "tag": "BUTTON",
+          "class": "primary",
+          "color": "rgb(255, 255, 255)",
+          "background": "25,92,72",
+          "ratio": 7.878,
+          "minimum": 4.5
+        },
+        {
+          "tag": "LABEL",
+          "class": "",
+          "color": "rgb(61, 91, 73)",
+          "background": "255,255,255",
+          "ratio": 7.524,
+          "minimum": 4.5
+        },
+        {
+          "tag": "INPUT",
+          "class": "placeholder",
+          "color": "rgb(92, 112, 102)",
+          "background": "255,255,255",
+          "ratio": 5.297,
+          "minimum": 4.5
+        },
+        {
+          "tag": "SELECT",
+          "class": "",
+          "color": "rgb(32, 53, 45)",
+          "background": "255,255,255",
+          "ratio": 13.055,
+          "minimum": 4.5
+        },
+        {
+          "tag": "P",
+          "class": "notice no-print",
+          "color": "rgb(60, 98, 72)",
+          "background": "237,245,239",
+          "ratio": 6.235,
+          "minimum": 4.5
+        },
+        {
+          "tag": "SPAN",
+          "class": "tag neutral",
+          "color": "rgb(89, 104, 94)",
+          "background": "237,240,237",
+          "ratio": 5.128,
+          "minimum": 4.5
+        },
+        {
+          "tag": "BUTTON",
+          "class": "compact",
+          "color": "rgb(53, 83, 72)",
+          "background": "255,255,255",
+          "ratio": 8.46,
+          "minimum": 4.5
+        },
+        {
+          "tag": "SPAN",
+          "class": "tag good",
+          "color": "rgb(40, 99, 67)",
+          "background": "229,242,233",
+          "ratio": 6.16,
+          "minimum": 4.5
+        },
+        {
+          "tag": "SPAN",
+          "class": "tag error",
+          "color": "rgb(157, 51, 46)",
+          "background": "251,234,230",
+          "ratio": 6.113,
+          "minimum": 4.5
+        },
+        {
+          "tag": "LABEL",
+          "class": "",
+          "color": "rgb(61, 91, 73)",
+          "background": "243,247,245",
+          "ratio": 6.963,
+          "minimum": 4.5
+        },
+        {
+          "tag": "FOOTER",
+          "class": "page-footer",
+          "color": "rgb(92, 112, 102)",
+          "background": "243,247,245",
+          "ratio": 4.902,
+          "minimum": 4.5
+        }
+      ]
+    },
+    {
+      "scope": "月度工资",
+      "pairs": [
+        {
+          "tag": "BUTTON",
+          "class": "",
+          "color": "rgb(83, 108, 95)",
+          "background": "255,255,255",
+          "ratio": 5.71,
+          "minimum": 4.5
+        },
+        {
+          "tag": "BUTTON",
+          "class": "active",
+          "color": "rgb(255, 255, 255)",
+          "background": "25,92,72",
+          "ratio": 7.878,
+          "minimum": 4.5
+        },
+        {
+          "tag": "BUTTON",
+          "class": "header-logout",
+          "color": "rgb(86, 110, 93)",
+          "background": "247,249,243",
+          "ratio": 5.232,
+          "minimum": 4.5
+        },
+        {
+          "tag": "P",
+          "class": "muted",
+          "color": "rgb(92, 112, 102)",
+          "background": "243,247,245",
+          "ratio": 4.902,
+          "minimum": 4.5
+        },
+        {
+          "tag": "BUTTON",
+          "class": "",
+          "color": "rgb(53, 83, 72)",
+          "background": "255,255,255",
+          "ratio": 8.46,
+          "minimum": 4.5
+        },
+        {
+          "tag": "BUTTON",
+          "class": "primary",
+          "color": "rgb(255, 255, 255)",
+          "background": "25,92,72",
+          "ratio": 7.878,
+          "minimum": 4.5
+        },
+        {
+          "tag": "P",
+          "class": "notice",
+          "color": "rgb(60, 98, 72)",
+          "background": "237,245,239",
+          "ratio": 6.235,
+          "minimum": 4.5
+        },
+        {
+          "tag": "LABEL",
+          "class": "",
+          "color": "rgb(61, 91, 73)",
+          "background": "243,247,245",
+          "ratio": 6.963,
+          "minimum": 4.5
+        },
+        {
+          "tag": "INPUT",
+          "class": "",
+          "color": "rgb(32, 53, 45)",
+          "background": "255,255,255",
+          "ratio": 13.055,
+          "minimum": 4.5
+        },
+        {
+          "tag": "INPUT",
+          "class": "placeholder",
+          "color": "rgb(92, 112, 102)",
+          "background": "255,255,255",
+          "ratio": 5.297,
+          "minimum": 4.5
+        },
+        {
+          "tag": "BUTTON",
+          "class": "compact",
+          "color": "rgb(53, 83, 72)",
+          "background": "255,255,255",
+          "ratio": 8.46,
+          "minimum": 4.5
+        },
+        {
+          "tag": "SELECT",
+          "class": "",
+          "color": "rgb(32, 53, 45)",
+          "background": "255,255,255",
+          "ratio": 13.055,
+          "minimum": 4.5
+        },
+        {
+          "tag": "LABEL",
+          "class": "",
+          "color": "rgb(61, 91, 73)",
+          "background": "255,255,255",
+          "ratio": 7.524,
+          "minimum": 4.5
+        },
+        {
+          "tag": "FOOTER",
+          "class": "page-footer",
+          "color": "rgb(92, 112, 102)",
+          "background": "243,247,245",
+          "ratio": 4.902,
+          "minimum": 4.5
+        }
+      ]
+    },
+    {
+      "scope": "editor-mobile",
+      "pairs": [
+        {
+          "tag": "LABEL",
+          "class": "",
+          "color": "rgb(61, 91, 73)",
+          "background": "255,255,255",
+          "ratio": 7.524,
+          "minimum": 4.5
+        },
+        {
+          "tag": "INPUT",
+          "class": "",
+          "color": "rgb(32, 53, 45)",
+          "background": "255,255,255",
+          "ratio": 13.055,
+          "minimum": 4.5
+        },
+        {
+          "tag": "BUTTON",
+          "class": "",
+          "color": "rgb(77, 104, 88)",
+          "background": "234,241,237",
+          "ratio": 5.326,
+          "minimum": 4.5
+        },
+        {
+          "tag": "BUTTON",
+          "class": "selected",
+          "color": "rgb(25, 92, 72)",
+          "background": "255,255,255",
+          "ratio": 7.878,
+          "minimum": 4.5
+        },
+        {
+          "tag": "SELECT",
+          "class": "",
+          "color": "rgb(32, 53, 45)",
+          "background": "255,255,255",
+          "ratio": 13.055,
+          "minimum": 4.5
+        },
+        {
+          "tag": "LABEL",
+          "class": "check-label",
+          "color": "rgb(74, 101, 84)",
+          "background": "255,255,255",
+          "ratio": 6.401,
+          "minimum": 4.5
+        },
+        {
+          "tag": "INPUT",
+          "class": "placeholder",
+          "color": "rgb(92, 112, 102)",
+          "background": "255,255,255",
+          "ratio": 5.297,
+          "minimum": 4.5
+        },
+        {
+          "tag": "TEXTAREA",
+          "class": "",
+          "color": "rgb(32, 53, 45)",
+          "background": "255,255,255",
+          "ratio": 13.055,
+          "minimum": 4.5
+        },
+        {
+          "tag": "P",
+          "class": "muted",
+          "color": "rgb(86, 109, 95)",
+          "background": "255,255,255",
+          "ratio": 5.602,
+          "minimum": 4.5
+        },
+        {
+          "tag": "BUTTON",
+          "class": "primary",
+          "color": "rgb(255, 255, 255)",
+          "background": "25,92,72",
+          "ratio": 7.878,
+          "minimum": 4.5
+        }
+      ]
+    }
+  ],
+  "failures": []
+}

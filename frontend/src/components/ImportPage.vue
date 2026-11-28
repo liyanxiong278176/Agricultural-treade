@@ -4,13 +4,13 @@ import DataList from './DataList.vue'
 import {api,session,online,refresh} from '../data'
 const props=defineProps<{month:string}>()
 const kind=ref('workers'),file=ref<File|null>(null),preview=ref<any>(null),error=ref(''),message=ref(''),busy=ref(false)
-const kinds:Record<string,string>={workers:'工人',groups:'班组',categories:'产品类别',products:'产品',plots:'地块 / 大棚',baskets:'筐型'}
+const kinds:Record<string,string>={workers:'工人',groups:'班组',categories:'产品类别',products:'产品',plots:'地块 / 大棚',baskets:'筐重'}
 watch(kind,()=>{file.value=null;preview.value=null;error.value='';message.value=''})
 function choose(e:Event){file.value=(e.target as HTMLInputElement).files?.[0]||null;preview.value=null}
 async function download(){busy.value=true;error.value='';try{const r=await fetch('/api/imports/'+kind.value+'/template',{headers:{Authorization:'Bearer '+session.value?.token}});if(!r.ok)throw new Error('下载失败，请联网重试');const url=URL.createObjectURL(await r.blob());const a=document.createElement('a');a.href=url;a.download=kinds[kind.value].replaceAll(' / ','-')+'.xlsx';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}catch(e){error.value=(e as Error).message}finally{busy.value=false}}
 async function inspect(){if(!file.value)return;busy.value=true;error.value='';preview.value=null;message.value='';try{if(file.value.size>3_000_000)throw new Error('请选择不超过3MB的文件');const data=await new Promise<string>((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(String(r.result).split(',')[1]);r.onerror=reject;r.readAsDataURL(file.value!)});preview.value=await api('/imports/preview',{method:'POST',body:JSON.stringify({kind:kind.value,file:data})})}catch(e){error.value=(e as Error).message}finally{busy.value=false}}
 async function commit(){if(!preview.value?.valid||!confirm('确认新增、更新及关联资料创建？本次将整批提交。'))return;busy.value=true;error.value='';try{await api('/imports/'+preview.value.id+'/confirm',{method:'POST'});message.value='整批导入成功';preview.value=null;file.value=null;await refresh(props.month)}catch(e){error.value=(e as Error).message;preview.value=null}finally{busy.value=false}}
-function fields(value:any){if(!value)return '—';const labels:Record<string,string>={name:'名称',code:'工号',phone:'电话',active:'启用',weight_kg:'单筐皮重（公斤）',category_id:'类别编号',group_id:'班组编号'};return Object.entries(value).filter(([k])=>labels[k]).map(([k,v])=>`${labels[k]}：${typeof v==='boolean'?(v?'是':'否'):v}`).join('；')}
+function fields(value:any){if(!value)return '—';const labels:Record<string,string>={name:'名称',code:'工号',phone:'电话',active:'启用',weight_kg:'单筐重（公斤）',category_id:'类别编号',group_id:'班组编号'};return Object.entries(value).filter(([k])=>labels[k]).map(([k,v])=>`${labels[k]}：${typeof v==='boolean'?(v?'是':'否'):v}`).join('；')}
 </script>
 <template><div class="page-intro"><div><p class="eyebrow">先预览，确认后整批提交</p><h1>资料批量导入</h1><p class="muted">工人只新增，其余资料可在保留编号后更新。</p></div></div>
 <p class="notice">下载资料表，在原行修改或添加空编号的新行，再上传。已有工号跳过；可选空白保留原值。新产品还需要老板单独配置计费规则。</p>

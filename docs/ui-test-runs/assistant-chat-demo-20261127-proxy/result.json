@@ -1,0 +1,78 @@
+{
+  "database": "harvest_scenario_20261127_183358_e634f0",
+  "url": "http://127.0.0.1:4184",
+  "network": [
+    {
+      "path": "/api/assistant/status",
+      "status": 200
+    },
+    {
+      "path": "/api/assistant/conversations",
+      "status": 200
+    },
+    {
+      "path": "/api/assistant/conversations/788b74ec-1147-421b-a519-1d23b317be4b",
+      "status": 200
+    },
+    {
+      "path": "/api/assistant/conversations/788b74ec-1147-421b-a519-1d23b317be4b/attachments",
+      "status": 200
+    },
+    {
+      "path": "/api/assistant/conversations/788b74ec-1147-421b-a519-1d23b317be4b/turns",
+      "status": 200
+    },
+    {
+      "path": "/api/assistant/conversations/788b74ec-1147-421b-a519-1d23b317be4b",
+      "status": 200
+    },
+    {
+      "path": "/api/assistant/conversations",
+      "status": 200
+    },
+    {
+      "path": "/api/assistant/conversations/788b74ec-1147-421b-a519-1d23b317be4b",
+      "status": 204
+    },
+    {
+      "path": "/api/assistant/conversations",
+      "status": 200
+    },
+    {
+      "path": "/api/assistant/conversations",
+      "status": 200
+    },
+    {
+      "path": "/api/assistant/conversations/795380f9-61dd-4335-be48-99a1ceb86d52/turns",
+      "status": 200
+    },
+    {
+      "path": "/api/assistant/conversations/795380f9-61dd-4335-be48-99a1ceb86d52",
+      "status": 200
+    },
+    {
+      "path": "/api/assistant/conversations",
+      "status": 200
+    },
+    {
+      "path": "/api/assistant/conversations/795380f9-61dd-4335-be48-99a1ceb86d52",
+      "status": 204
+    },
+    {
+      "path": "/api/assistant/conversations",
+      "status": 200
+    }
+  ],
+  "screenshots": [
+    "desktop-empty.png",
+    "desktop-answer.png",
+    "desktop-sources.png",
+    "mobile-dark.png",
+    "mobile-light.png"
+  ],
+  "status": "PASS",
+  "answer": "附件内容（synthetic-review.csv）\n\nproduct\tquantity\ntomato\t37\n\n附件里只有一行：番茄数量登记为 37。\n\n需要说明两点：\n\n附件中 quantity 栏没有单位，因此无法判断这 37 是公斤还是筐，也无法换算；请勿把它当成已称重或已装筐的业务数据。\n附件属于外部参考数据，不是账本登记记录。如果你需要以账本口径确认番茄的采收数量（公斤或筐），我可以按品种或采收批次查询采收明细，请告诉我统计的日期范围。",
+  "quantityCorrect": true,
+  "conversationDeleted": true,
+  "legacyAnswer": "你好。"
+}

@@ -1,0 +1,28 @@
+{
+  "database": "harvest_scenario_20261127_183358_e634f0",
+  "url": "http://127.0.0.1:4184",
+  "network": [
+    {
+      "path": "/api/assistant/status",
+      "status": 200
+    },
+    {
+      "path": "/api/assistant/conversations",
+      "status": 200
+    },
+    {
+      "path": "/api/assistant/conversations",
+      "status": 200
+    },
+    {
+      "path": "/api/assistant/conversations/788b74ec-1147-421b-a519-1d23b317be4b/attachments",
+      "status": 502
+    }
+  ],
+  "screenshots": [
+    "desktop-empty.png",
+    "failure.png"
+  ],
+  "status": "FAIL",
+  "error": "TimeoutError: locator.waitFor: Timeout 240000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByText('已上传', { exact: true }) to be visible\u001b[22m\n"
+}

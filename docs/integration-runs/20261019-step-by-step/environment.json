@@ -1,0 +1,9 @@
+{
+  "database": "harvest_scenario_20261018_220728_ce9135",
+  "report": "D:\\agent_learning\\Agricultural treade\\docs\\integration-runs\\20261019-step-by-step",
+  "dataDirectory": "D:\\agent_learning\\Agricultural treade\\.local\\regression\\mysql-data",
+  "mysqlBin": "C:\\Program Files\\MySQL\\MySQL Server 8.0\\bin",
+  "javaHome": "D:\\jdk21\\jdk-21.0.10",
+  "jar": "D:\\agent_learning\\Agricultural treade\\docs\\regression-runs\\20261019-113545-c6389e\\backend.jar",
+  "url": "http://localhost:4183"
+}

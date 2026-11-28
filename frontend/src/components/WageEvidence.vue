@@ -1,0 +1,16 @@
+<script setup lang="ts">
+import {ref,onMounted} from 'vue'
+import {api} from '../data'
+import {farmAmount} from '../farm'
+import BusinessDetails from './BusinessDetails.vue'
+import DataList from './DataList.vue'
+const props=defineProps<{month?:string;workerId?:string;record?:any}>()
+const emit=defineEmits<{close:[]}>()
+const lines=ref<any[]>([]),history=ref<any[]>([]),error=ref(''),selected=ref('')
+async function evidence(r:any){selected.value=r.id;try{history.value=await api('/records/'+r.id+'/history')}catch(e){error.value=(e as Error).message}}
+function parse(raw:string){try{return JSON.parse(raw)}catch{return null}}
+onMounted(async()=>{try{if(props.record)lines.value=[{record:props.record,amount:props.record.quote?.amount}];else{const p=await api('/payroll?month='+props.month);lines.value=p.lines.filter((l:any)=>l.record.worker_id===props.workerId)}if(lines.value.length===1)await evidence(lines.value[0].record)}catch(e){error.value=(e as Error).message}})
+</script>
+<template><div class="modal-shade" @click.self="emit('close')"><section class="modal wide-modal" role="dialog" aria-label="工资计算依据"><div class="modal-head"><h2>工资计算依据与变化</h2><button @click="emit('close')">关闭</button></div><p v-if="error" class="notice danger">{{error}}</p><DataList :rows="lines" scope="工资计算明细" v-slot="{items}"><article v-for="l in items" :key="l.record.id" class="wage-evidence"><h3>{{l.record.worker_name}} · {{l.record.work_date}} {{l.record.period==='AM'?'上午':'下午'}} · {{l.record.product_name}}</h3><p>本笔工资：¥{{farmAmount(l.record.quote?.amount)}}<template v-if="l.settled!==undefined">；历史账目累计确认 ¥{{farmAmount(l.settled)}}；与当前相差 ¥{{farmAmount(l.delta)}}</template></p><BusinessDetails :value="{ruleVersion:l.record.ruleVersion}"/><table><thead><tr><th>计费阶段</th><th>计薪数量</th><th>单价</th><th>阶段精确金额</th></tr></thead><tbody><tr v-for="(p,i) in l.record.quote?.parts" :key="i"><td>{{p.label}}</td><td>{{p.quantity}}{{p.type==='PIECE'?'筐':'公斤'}}</td><td>{{p.rate}}元／{{p.type==='PIECE'?'筐':'公斤'}}</td><td>{{p.amount}}元</td></tr></tbody></table><p class="muted">阶段精确金额先合计，再按本笔记录四舍五入到分；月工资为各笔金额之和。1公斤＝2斤＝1000克。</p><button @click="evidence(l.record)">查看本笔更正及扣筐重依据</button></article></DataList><template v-if="selected"><h3>所选记录的变更经过</h3><DataList :rows="history" scope="工资变更经过" v-slot="{items}"><article v-for="h in items" :key="h.id" class="wage-evidence"><strong>{{h.created_at}} · {{h.actor_name}}</strong><p>{{h.reason||'首次登记／操作留痕'}}</p><p v-if="parse(h.after_json)?.calculation_before">原金额 ¥{{farmAmount(parse(h.after_json).calculation_before.quote?.amount)}} → 新金额 ¥{{farmAmount(parse(h.after_json).calculation_after.quote?.amount)}}，变化 ¥{{farmAmount(Number(parse(h.after_json).calculation_after.quote?.amount||0)-Number(parse(h.after_json).calculation_before.quote?.amount||0))}}</p><template v-for="[key,w] in Object.entries(parse(h.after_json)?.quantity_operation?.inputs?.weighings||{})" :key="key"><p>扣筐重依据：总量 {{(w as any).gross}} − 单筐重 {{(w as any).basketWeight}} × 筐数 {{(w as any).count}}（按本次所选输入单位）；配置版本 {{(w as any).basketRevision||'历史版本'}}。</p></template></article></DataList></template></section></div></template>
+
+<style scoped>.wage-evidence{padding:16px 0;border-bottom:1px solid #ddd}.wage-evidence table{width:100%}</style>

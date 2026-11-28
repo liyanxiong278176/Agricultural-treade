@@ -1,0 +1,111 @@
+{
+  "simulation": true,
+  "database": "harvest_scenario_ui_20261127",
+  "months": {
+    "2026-08": {
+      "workDays": 11,
+      "harvestRecords": 997,
+      "workers": 100,
+      "harvestKg": "16820.0",
+      "harvestPiece": "2216.0",
+      "payrollDue": "23409.00",
+      "reportVersions": [
+        {
+          "id": "411becb3-d81e-4bab-864b-e6ab7dd2fc67",
+          "version": 1
+        },
+        {
+          "id": "5a46c3f5-4499-42b4-9a1a-31c451aca83e",
+          "version": 2
+        }
+      ],
+      "deliveries": 25,
+      "netSales": "101830.90",
+      "recordedCost": "23991.00"
+    },
+    "2026-09": {
+      "workDays": 11,
+      "harvestRecords": 999,
+      "workers": 100,
+      "harvestKg": "16581.5",
+      "harvestPiece": "2070.0",
+      "payrollDue": "22713.59",
+      "reportVersions": [
+        {
+          "id": "408755c0-91c8-47a2-b6fe-db9d09575091",
+          "version": 1
+        },
+        {
+          "id": "510073d8-277a-4966-80ce-52d01992a820",
+          "version": 2
+        }
+      ],
+      "deliveries": 25,
+      "netSales": "101390.50",
+      "recordedCost": "23341.59"
+    },
+    "2026-10": {
+      "workDays": 11,
+      "harvestRecords": 999,
+      "workers": 100,
+      "harvestKg": "15284.0",
+      "harvestPiece": "2243.5",
+      "payrollDue": "22961.07",
+      "reportVersions": [
+        {
+          "id": "6b175df1-682e-48f5-bcc3-6c62db5edbf0",
+          "version": 1
+        }
+      ],
+      "deliveries": 24,
+      "netSales": "105787.40",
+      "recordedCost": "23635.07"
+    }
+  },
+  "checks": [
+    "安全间隔未满采摘被拒绝",
+    "三个月采摘逐笔独立复算工资",
+    "记录员可以查看工资，老板才可正式生成月报",
+    "正式工资表更正后，日表重签，历史版本保留",
+    "正式出表前误删的采摘记录已恢复",
+    "跨单收款、多收不自动抵扣、确认后抵扣和退款",
+    "补定价和核实收款后准确结清",
+    "完好回库、报损不回库和待核对三种退货状态",
+    "已验证暂停及恢复送货、超库存拦截、误录单据作废",
+    "所有采收批次库存非负",
+    "逐批按采摘、送出、完好退回和损耗复算库存",
+    "逐月逐人复核应发与月报版本；按出库单和退货复核销售，人工成本与工资一致",
+    "出库批次能够追溯客户和送货单",
+    "全部原登录账号可登录且密码存储未变"
+  ],
+  "groups": 4,
+  "pricingCases": {
+    "番茄": 777,
+    "青椒": 711,
+    "小白菜": 751,
+    "黄瓜": 756
+  },
+  "documentCounts": {
+    "plot": 3,
+    "batch": 6,
+    "activity": 25,
+    "lots": 132,
+    "delivery": 75,
+    "return": 3,
+    "loss": 12,
+    "customer": 7,
+    "receipt": 60,
+    "refund": 1,
+    "credit": 1,
+    "accounts": 7,
+    "expense": 31,
+    "costs": 6,
+    "issues": 2608
+  },
+  "screenshotReferences": {
+    "traceLot": "062102a4-ad36-475b-8be9-2a58eebdc6a3@2026-08-05",
+    "traceDay": "2026-08-05",
+    "returnDay": "2026-10-16",
+    "pendingDelivery": "D-d4eb4db0"
+  }
+}

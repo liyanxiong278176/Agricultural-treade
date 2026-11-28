@@ -1,0 +1,18 @@
+{
+  "kind": "single samples, simulated browser profiles, current version only; not real user p75 or before/after causal evidence; CLS is observed-window sum",
+  "samples": [
+    {
+      "width": 375,
+      "network": "local",
+      "navigation": "cold",
+      "cpuRate": 1,
+      "observedReadyMs": 1630,
+      "shifts": [],
+      "lcpMs": 880,
+      "clsWindowSum": 0,
+      "entryScriptBytes": 97084,
+      "renderedWidth": 375,
+      "documentWidth": 375
+    }
+  ]
+}

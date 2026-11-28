@@ -1,0 +1,22 @@
+{
+  "status": "PASS",
+  "scope": "Only queued remote deletions in synthetic assistant review schemas",
+  "databases": [
+    {
+      "database": "harvest_scenario_20261127_183358_e634f0",
+      "queuedBefore": 1,
+      "deleted": 1,
+      "httpStatuses": [
+        200
+      ],
+      "queueRemaining": 0
+    },
+    {
+      "database": "harvest_scenario_20261127_191025_96cedd",
+      "queuedBefore": 0,
+      "deleted": 0,
+      "httpStatuses": [],
+      "queueRemaining": 0
+    }
+  ]
+}

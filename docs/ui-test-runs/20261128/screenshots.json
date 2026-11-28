@@ -1,0 +1,1506 @@
+[
+  {
+    "file": "screenshots/001.png",
+    "title": "空白系统：老板登录后确认工人资料为空",
+    "note": "",
+    "phase": "setup",
+    "time": "2026-11-28T01:53:42.610Z",
+    "evidenceStatus": "CAPTURED"
+  },
+  {
+    "file": "screenshots/002.png",
+    "title": "基础资料：班组已建立",
+    "note": "",
+    "phase": "setup",
+    "time": "2026-11-28T01:53:44.546Z",
+    "evidenceStatus": "CAPTURED"
+  },
+  {
+    "file": "screenshots/003.png",
+    "title": "基础资料：五名工人及默认班组",
+    "note": "",
+    "phase": "setup",
+    "time": "2026-11-28T01:53:49.443Z",
+    "evidenceStatus": "CAPTURED"
+  },
+  {
+    "file": "screenshots/004.png",
+    "title": "基础资料：两个产品类别",
+    "note": "",
+    "phase": "setup",
+    "time": "2026-11-28T01:53:51.571Z",
+    "evidenceStatus": "CAPTURED"
+  },
+  {
+    "file": "screenshots/005.png",
+    "title": "基础资料：四个产品及所属分类",
+    "note": "",
+    "phase": "setup",
+    "time": "2026-11-28T01:53:55.289Z",
+    "evidenceStatus": "CAPTURED"
+  },
+  {
+    "file": "screenshots/006.png",
+    "title": "重量配置：固定毛重选项",
+    "note": "",
+    "phase": "setup",
+    "time": "2026-11-28T01:53:58.546Z",
+    "evidenceStatus": "CAPTURED"
+  },
+  {
+    "file": "screenshots/007.png",
+    "title": "番茄：计费配置及试算",
+    "note": "采摘筐数 3元",
+    "phase": "setup",
+    "time": "2026-11-28T01:53:59.255Z",
+    "evidenceStatus": "CAPTURED"
+  },
+  {
+    "file": "screenshots/008.png",
+    "title": "黄瓜：计费配置及试算",
+    "note": "采摘重量 0.8元",
+    "phase": "setup",
+    "time": "2026-11-28T01:54:00.083Z",
+    "evidenceStatus": "CAPTURED"
+  },
+  {
+    "file": "screenshots/009.png",
+    "title": "豇豆：计费配置及试算",
+    "note": "按筐部分 3元；散装部分 1元",
+    "phase": "setup",
+    "time": "2026-11-28T01:54:01.034Z",
+    "evidenceStatus": "CAPTURED"
+  },
+  {
+    "file": "screenshots/010.png",
+    "title": "小白菜：计费配置及试算",
+    "note": "前段按筐 3元；余重计薪 0.8元",
+    "phase": "setup",
+    "time": "2026-11-28T01:54:01.989Z",
+    "evidenceStatus": "CAPTURED"
+  },
+  {
+    "file": "screenshots/011.png",
+    "title": "地块资料：三个地块及实测面积登记",
+    "note": "",
+    "phase": "setup",
+    "time": "2026-11-28T01:54:02.983Z",
+    "evidenceStatus": "CAPTURED"
+  },
+  {
+    "file": "screenshots/012.png",
+    "title": "种植档案：五个批次、同棚多产品",
+    "note": "",
+    "phase": "setup",
+    "time": "2026-11-28T01:54:04.349Z",
+    "evidenceStatus": "CAPTURED"
+  },
+  {
+    "file": "screenshots/013.png",
+    "title": "农事履历：灌溉自动关联10元费用",
+    "note": "",
+    "phase": "setup",
+    "time": "2026-11-28T01:54:04.750Z",
+    "evidenceStatus": "CAPTURED"
+  },
+  {
+    "file": "screenshots/014.png",
+    "title": "生产费用：C1累计其他费用30元",
+    "note": "",
+    "phase": "setup",
+    "time": "2026-11-28T01:54:05.146Z",
+    "evidenceStatus": "CAPTURED"
+  },
+  {
+    "file": "screenshots/015.png",
+    "title": "客户资料：两名客户建档",
+    "note": "",
+    "phase": "setup",
+    "time": "2026-11-28T01:54:05.721Z",
+    "evidenceStatus": "CAPTURED"
+  },
+  {
+    "file": "screenshots/016.png",
+    "title": "采摘扣皮：21－0.5×2＝20公斤",
+    "note": "",
+    "phase": "harvest",
+    "time": "2026-11-28T01:54:17.218Z",
+    "evidenceStatus": "CAPTURED"
+  },
+  {
+    "file": "screenshots/017.png",
+    "title": "采摘账本：六笔记录合计工资96.50元",
+    "note": "",
+    "phase": "harvest",
+    "time": "2026-11-28T01:54:17.892Z",
+    "evidenceStatus": "CAPTURED"
+  },
+  {
+    "file": "screenshots/018.png",
+    "title": "工资依据：55公斤按顺序分配为18元",
+    "note": "",
+    "phase": "harvest",
+    "time": "2026-11-28T01:54:18.235Z",
+    "evidenceStatus": "CAPTURED"
+  },
+  {
+    "file": "screenshots/019.png",
+    "title": "每日核对：完整上午下午工作量与工资",
+    "note": "",
+    "phase": "harvest",
+    "time": "2026-11-28T01:54:18.780Z",
+    "evidenceStatus": "CAPTURED"
+  },
+  {
+    "file": "screenshots/020.png",
+    "title": "记录员权限：可读完整工资，不能登记工资付款",
+    "note": "",
+    "phase": "harvest",
+    "time": "2026-11-28T01:54:19.088Z",
+    "evidenceStatus": "CAPTURED"
+  },
+  {
+    "file": "screenshots/021.png",
+    "title": "采收去向：黄瓜真实产出30公斤",
+    "note": "",
+    "phase": "business",
+    "time": "2026-11-28T01:54:26.774Z",
+    "evidenceStatus": "CAPTURED"
+  },
+  {
+    "file": "screenshots/022.png",
+    "title": "送货销售：取20公斤，每公斤4元",
+    "note": "",
+    "phase": "business",
+    "time": "2026-11-28T01:54:27.215Z",
+    "evidenceStatus": "CAPTURED"
+  },
+  {
+    "file": "screenshots/023.png",
+    "title": "送货销售已保存：应收80元",
+    "note": "",
+    "phase": "business",
+    "time": "2026-11-28T01:54:27.638Z",
+    "evidenceStatus": "CAPTURED"
+  },
+  {
+    "file": "screenshots/024.png",
+    "title": "客户对账：应收80，实收50，尚欠30元",
+    "note": "",
+    "phase": "business",
+    "time": "2026-11-28T01:54:28.107Z",
+    "evidenceStatus": "CAPTURED"
+  },
+  {
+    "file": "screenshots/025.png",
+    "title": "退货记录：完好退回2公斤，恢复可送量",
+    "note": "",
+    "phase": "business",
+    "time": "2026-11-28T01:54:28.569Z",
+    "evidenceStatus": "CAPTURED"
+  },
+  {
+    "file": "screenshots/026.png",
+    "title": "采收余量：30－20＋2－1＝11公斤",
+    "note": "",
+    "phase": "business",
+    "time": "2026-11-28T01:54:29.165Z",
+    "evidenceStatus": "CAPTURED"
+  },
+  {
+    "file": "screenshots/027.png",
+    "title": "客户结清：退货后应收72，累计实收72元",
+    "note": "",
+    "phase": "business",
+    "time": "2026-11-28T01:54:29.711Z",
+    "evidenceStatus": "CAPTURED"
+  },
+  {
+    "file": "screenshots/028.png",
+    "title": "成本经营：销售72－人工24－其他30＝差额18元",
+    "note": "",
+    "phase": "business",
+    "time": "2026-11-28T01:54:30.033Z",
+    "evidenceStatus": "CAPTURED"
+  },
+  {
+    "file": "screenshots/029.png",
+    "title": "成本明细：人工与其他费用分别列明",
+    "note": "",
+    "phase": "business",
+    "time": "2026-11-28T01:54:30.366Z",
+    "evidenceStatus": "CAPTURED"
+  },
+  {
+    "file": "screenshots/030.png",
+    "title": "批次追溯：生产履历、送货、退回及损耗",
+    "note": "",
+    "phase": "business",
+    "time": "2026-11-28T01:54:30.801Z",
+    "evidenceStatus": "CAPTURED"
+  },
+  {
+    "file": "screenshots/031.png",
+    "title": "问题批次：人工暂停送货并保留原因",
+    "note": "",
+    "phase": "business",
+    "time": "2026-11-28T01:54:31.118Z",
+    "evidenceStatus": "CAPTURED"
+  },
+  {
+    "file": "screenshots/032.png",
+    "title": "异常拦截：余量11公斤，送12公斤被拒绝",
+    "note": "",
+    "phase": "business",
+    "time": "2026-11-28T01:54:31.720Z",
+    "evidenceStatus": "CAPTURED"
+  },
+  {
+    "file": "screenshots/033.png",
+    "title": "销售退货损耗后：采摘应发工资不受扣减",
+    "note": "",
+    "phase": "business",
+    "time": "2026-11-28T01:54:32.074Z",
+    "evidenceStatus": "CAPTURED"
+  },
+  {
+    "file": "screenshots/034.png",
+    "title": "跨单位待定价送货：实际2筐，实称38公斤，单价留空",
+    "note": "",
+    "phase": "finances",
+    "time": "2026-11-28T01:54:39.872Z",
+    "evidenceStatus": "CAPTURED"
+  },
+  {
+    "file": "screenshots/035.png",
+    "title": "待定价收款：50元单列待核对",
+    "note": "",
+    "phase": "finances",
+    "time": "2026-11-28T01:54:40.550Z",
+    "evidenceStatus": "CAPTURED"
+  },
+  {
+    "file": "screenshots/036.png",
+    "title": "原单补价：38公斤×2元＝应收76元",
+    "note": "",
+    "phase": "finances",
+    "time": "2026-11-28T01:54:41.015Z",
+    "evidenceStatus": "CAPTURED"
+  },
+  {
+    "file": "screenshots/037.png",
+    "title": "确认原收款后：76－50＝未收26元",
+    "note": "",
+    "phase": "finances",
+    "time": "2026-11-28T01:54:41.540Z",
+    "evidenceStatus": "CAPTURED"
+  },
+  {
+    "file": "screenshots/038.png",
+    "title": "多收挂账：累计实收100，应收76，多收24元",
+    "note": "",
+    "phase": "finances",
+    "time": "2026-11-28T01:54:42.028Z",
+    "evidenceStatus": "CAPTURED"
+  },
+  {
+    "file": "screenshots/039.png",
+    "title": "实际退款10元后：多收剩14元",
+    "note": "",
+    "phase": "finances",
+    "time": "2026-11-28T01:54:42.515Z",
+    "evidenceStatus": "CAPTURED"
+  },
+  {
+    "file": "screenshots/040.png",
+    "title": "新货款10元：旧多收14元未被自动抵扣",
+    "note": "",
+    "phase": "finances",
+    "time": "2026-11-28T01:54:43.057Z",
+    "evidenceStatus": "CAPTURED"
+  },
+  {
+    "file": "screenshots/041.png",
+    "title": "手动抵货款：未收清零，多收余4元，无新增现金",
+    "note": "",
+    "phase": "finances",
+    "time": "2026-11-28T01:54:43.562Z",
+    "evidenceStatus": "CAPTURED"
+  },
+  {
+    "file": "screenshots/042.png",
+    "title": "异常拦截：多收仅4元，退款5元被拒绝",
+    "note": "",
+    "phase": "finances",
+    "time": "2026-11-28T01:54:44.049Z",
+    "evidenceStatus": "CAPTURED"
+  },
+  {
+    "file": "screenshots/043.png",
+    "title": "打印前核对：已生成不可改写的历史打印版本",
+    "note": "",
+    "phase": "reviewAndLifecycle",
+    "time": "2026-11-28T01:54:51.789Z",
+    "evidenceStatus": "CAPTURED"
+  },
+  {
+    "file": "screenshots/044.png",
+    "title": "历史打印快照：原样与当前账目对照",
+    "note": "",
+    "phase": "reviewAndLifecycle",
+    "time": "2026-11-28T01:54:52.184Z",
+    "evidenceStatus": "CAPTURED"
+  },
+  {
+    "file": "screenshots/045.png",
+    "title": "纸表签字状态：模拟收回签字后的登记结果",
+    "note": "独立测试状态模拟，未执行真实纸表签字或实体打印",
+    "phase": "reviewAndLifecycle",
+    "time": "2026-11-28T01:54:52.506Z",
+    "evidenceStatus": "CAPTURED"
+  },
+  {
+    "file": "screenshots/046.png",
+    "title": "批次生命周期：登记实际结束，保留已有采摘",
+    "note": "",
+    "phase": "reviewAndLifecycle",
+    "time": "2026-11-28T01:54:53.086Z",
+    "evidenceStatus": "CAPTURED"
+  },
+  {
+    "file": "screenshots/047.png",
+    "title": "撤销误结束：说明原因后恢复种植状态",
+    "note": "",
+    "phase": "reviewAndLifecycle",
+    "time": "2026-11-28T01:54:53.453Z",
+    "evidenceStatus": "CAPTURED"
+  },
+  {
+    "file": "screenshots/048.png",
+    "title": "批量导入入口：下载现有工人及模板供核对",
+    "note": "",
+    "phase": "reviewAndLifecycle",
+    "time": "2026-11-28T01:54:54.776Z",
+    "evidenceStatus": "CAPTURED"
+  },
+  {
+    "file": "screenshots/049.png",
+    "title": "离线采摘：本机保存1项，尚未正式入账",
+    "note": "",
+    "phase": "offlineCollaboration",
+    "time": "2026-11-28T01:55:04.571Z",
+    "evidenceStatus": "CAPTURED"
+  },
+  {
+    "file": "screenshots/050.png",
+    "title": "断网刷新：离线页面与待传记录仍保留",
+    "note": "",
+    "phase": "offlineCollaboration",
+    "time": "2026-11-28T01:55:04.987Z",
+    "evidenceStatus": "CAPTURED"
+  },
+  {
+    "file": "screenshots/051.png",
+    "title": "恢复网络：自动补传成功，队列清零",
+    "note": "",
+    "phase": "offlineCollaboration",
+    "time": "2026-11-28T01:55:05.354Z",
+    "evidenceStatus": "CAPTURED"
+  },
+  {
+    "file": "screenshots/052.png",
+    "title": "协作冲突：显示后台最新数量并保留本人输入",
+    "note": "",
+    "phase": "offlineCollaboration",
+    "time": "2026-11-28T01:55:06.486Z",
+    "evidenceStatus": "CAPTURED"
+  },
+  {
+    "file": "screenshots/053.png",
+    "title": "冲突核对：以最新2筐重新修改",
+    "note": "",
+    "phase": "offlineCollaboration",
+    "time": "2026-11-28T01:55:06.823Z",
+    "evidenceStatus": "CAPTURED"
+  },
+  {
+    "file": "screenshots/054.png",
+    "title": "工资导出：导出当前查询全部匹配数据",
+    "note": "",
+    "phase": "offlineCollaboration",
+    "time": "2026-11-28T01:55:07.836Z",
+    "evidenceStatus": "CAPTURED"
+  },
+  {
+    "file": "screenshots/055.png",
+    "title": "最终客户对账：甲已结清，乙保留多收4元",
+    "note": "",
+    "phase": "offlineCollaboration",
+    "time": "2026-11-28T01:55:08.368Z",
+    "evidenceStatus": "CAPTURED"
+  },
+  {
+    "file": "screenshots/056.png",
+    "title": "核对中心：集中查看待处理及可核对事项",
+    "note": "",
+    "phase": "offlineCollaboration",
+    "time": "2026-11-28T01:55:08.656Z",
+    "evidenceStatus": "CAPTURED"
+  },
+  {
+    "file": "screenshots/057.png",
+    "title": "操作日志：采摘更正、正式出表、销售及收退款留痕",
+    "note": "",
+    "phase": "offlineCollaboration",
+    "time": "2026-11-28T01:55:08.990Z",
+    "evidenceStatus": "CAPTURED"
+  },
+  {
+    "file": "screenshots/058.png",
+    "title": "记录员新增地块资料：四号黄瓜棚，面积300平方米",
+    "note": "",
+    "phase": "mapSafety",
+    "time": "2026-11-28T01:55:19.826Z",
+    "evidenceStatus": "CAPTURED"
+  },
+  {
+    "file": "screenshots/059.png",
+    "title": "新批次默认不声明未施药",
+    "note": "",
+    "phase": "mapSafety",
+    "time": "2026-11-28T01:55:20.299Z",
+    "evidenceStatus": "CAPTURED"
+  },
+  {
+    "file": "screenshots/060.png",
+    "title": "采收条件拦截：未明确施药情况不能保存",
+    "note": "",
+    "phase": "mapSafety",
+    "time": "2026-11-28T01:55:20.958Z",
+    "evidenceStatus": "CAPTURED"
+  },
+  {
+    "file": "screenshots/061.png",
+    "title": "施药履历：多药分别维护实际用量及安全间隔",
+    "note": "",
+    "phase": "mapSafety",
+    "time": "2026-11-28T01:55:21.548Z",
+    "evidenceStatus": "CAPTURED"
+  },
+  {
+    "file": "screenshots/062.png",
+    "title": "安全间隔拦截：有一种药未到期就不能采摘",
+    "note": "",
+    "phase": "mapSafety",
+    "time": "2026-11-28T01:55:22.151Z",
+    "evidenceStatus": "CAPTURED"
+  },
+  {
+    "file": "screenshots/063.png",
+    "title": "全部适用药物间隔满足后：采摘成功入账",
+    "note": "",
+    "phase": "mapSafety",
+    "time": "2026-11-28T01:55:23.018Z",
+    "evidenceStatus": "CAPTURED"
+  },
+  {
+    "file": "screenshots/064.png",
+    "title": "增加采摘量：原2.5筐加0.5筐，累计3筐工资9元",
+    "note": "",
+    "phase": "amendments",
+    "time": "2026-11-28T01:57:48.532Z",
+    "evidenceStatus": "CAPTURED"
+  },
+  {
+    "file": "screenshots/065.png",
+    "title": "数量更正：按纸单更正累计量，保留前后值",
+    "note": "",
+    "phase": "amendments",
+    "time": "2026-11-28T01:57:48.958Z",
+    "evidenceStatus": "CAPTURED"
+  },
+  {
+    "file": "screenshots/066.png",
+    "title": "班组归属更正：工资7.50元保持不变",
+    "note": "",
+    "phase": "amendments",
+    "time": "2026-11-28T01:57:49.406Z",
+    "evidenceStatus": "CAPTURED"
+  },
+  {
+    "file": "screenshots/067.png",
+    "title": "往日补录：按实际采摘日期核算，补录原因必填",
+    "note": "",
+    "phase": "amendments",
+    "time": "2026-11-28T01:57:50.092Z",
+    "evidenceStatus": "CAPTURED"
+  },
+  {
+    "file": "screenshots/068.png",
+    "title": "误录删除：未存档记录逻辑删除，历史可追查",
+    "note": "",
+    "phase": "amendments",
+    "time": "2026-11-28T01:57:50.579Z",
+    "evidenceStatus": "CAPTURED"
+  },
+  {
+    "file": "screenshots/069.png",
+    "title": "恢复误删：恢复原记录及原编号",
+    "note": "",
+    "phase": "amendments",
+    "time": "2026-11-28T01:57:50.986Z",
+    "evidenceStatus": "CAPTURED"
+  },
+  {
+    "file": "screenshots/070.png",
+    "title": "数量修改记录：查看新增、删除、恢复的操作原因",
+    "note": "",
+    "phase": "amendments",
+    "time": "2026-11-28T01:57:51.406Z",
+    "evidenceStatus": "CAPTURED"
+  },
+  {
+    "file": "screenshots/071.png",
+    "title": "月度工资核对表：全员汇总、签名及签字日期",
+    "note": "",
+    "phase": "monthly",
+    "time": "2026-11-28T01:57:56.916Z",
+    "evidenceStatus": "CAPTURED"
+  },
+  {
+    "file": "screenshots/072.png",
+    "title": "正式月报第一版：生成后永久保留出表版本",
+    "note": "",
+    "phase": "monthly",
+    "time": "2026-11-28T01:57:57.261Z",
+    "evidenceStatus": "CAPTURED"
+  },
+  {
+    "file": "screenshots/073.png",
+    "title": "月报历史版本：查看原始23元工资",
+    "note": "",
+    "phase": "monthly",
+    "time": "2026-11-28T01:57:57.605Z",
+    "evidenceStatus": "CAPTURED"
+  },
+  {
+    "file": "screenshots/074.png",
+    "title": "工资存档保护：已纳入月报的记录禁止直接删除",
+    "note": "",
+    "phase": "monthly",
+    "time": "2026-11-28T01:57:58.422Z",
+    "evidenceStatus": "CAPTURED"
+  },
+  {
+    "file": "screenshots/075.png",
+    "title": "测试中断：monthly",
+    "note": "locator.click: Timeout 12000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('.ledger-table tbody tr').filter({ hasText: 'W001' }).filter({ hasText: '番茄' }).getByRole('button', { name: /^(更正已结算记录|编辑数量)$/ })\u001b[22m\n",
+    "phase": "monthly",
+    "time": "2026-11-28T01:58:10.743Z",
+    "evidenceStatus": "AUTOMATION_INTERRUPTED"
+  },
+  {
+    "file": "screenshots/076.png",
+    "title": "测试中断：monthlyResume",
+    "note": "phases[phase] is not a function",
+    "phase": "monthlyResume",
+    "time": "2026-11-28T01:58:33.091Z",
+    "evidenceStatus": "AUTOMATION_INTERRUPTED"
+  },
+  {
+    "file": "screenshots/077.png",
+    "title": "工资存档保护：已纳入月报的记录禁止直接删除",
+    "note": "",
+    "phase": "monthlyResume",
+    "time": "2026-11-28T01:58:43.409Z",
+    "evidenceStatus": "CAPTURED"
+  },
+  {
+    "file": "screenshots/078.png",
+    "title": "存档后更正：当前工资26元，记录员无正式出表入口",
+    "note": "",
+    "phase": "monthlyResume",
+    "time": "2026-11-28T01:58:44.138Z",
+    "evidenceStatus": "CAPTURED"
+  },
+  {
+    "file": "screenshots/079.png",
+    "title": "正式月报第二版：更正后重新出表，旧版同时保留",
+    "note": "",
+    "phase": "monthlyResume",
+    "time": "2026-11-28T01:58:45.055Z",
+    "evidenceStatus": "CAPTURED"
+  },
+  {
+    "file": "screenshots/080.png",
+    "title": "历史版本不变：新版26元，旧版仍23元",
+    "note": "",
+    "phase": "monthlyResume",
+    "time": "2026-11-28T01:58:45.382Z",
+    "evidenceStatus": "CAPTURED"
+  },
+  {
+    "file": "screenshots/081.png",
+    "title": "测试中断：monthlyResume",
+    "note": "expect(locator).toBeVisible() failed\n\nLocator: getByRole('heading', { name: '农场概览', exact: true }).first()\nExpected: visible\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n  - Expect \"toBeVisible\" getByRole('heading', { name: '农场概览', exact: true }).first() with timeout 5000ms\n  - waiting for getByRole('heading', { name: '农场概览', exact: true }).first()\n",
+    "phase": "monthlyResume",
+    "time": "2026-11-28T01:58:50.783Z",
+    "evidenceStatus": "AUTOMATION_INTERRUPTED"
+  },
+  {
+    "file": "screenshots/082.png",
+    "title": "连续录入：20斤按10公斤核算",
+    "note": "",
+    "phase": "continuous",
+    "time": "2026-11-28T01:58:57.341Z",
+    "evidenceStatus": "CAPTURED"
+  },
+  {
+    "file": "screenshots/083.png",
+    "title": "连续录入保存后：保留日期、地块、产品，清空工人与数量",
+    "note": "",
+    "phase": "continuous",
+    "time": "2026-11-28T01:58:57.775Z",
+    "evidenceStatus": "CAPTURED"
+  },
+  {
+    "file": "screenshots/084.png",
+    "title": "单位换算：20斤与10000克均为10公斤、8元",
+    "note": "",
+    "phase": "continuous",
+    "time": "2026-11-28T01:58:58.217Z",
+    "evidenceStatus": "CAPTURED"
+  },
+  {
+    "file": "screenshots/085.png",
+    "title": "跨地块累计：同人同时段同产品保持一条记录、3筐9元",
+    "note": "",
+    "phase": "continuous",
+    "time": "2026-11-28T01:58:58.707Z",
+    "evidenceStatus": "CAPTURED"
+  },
+  {
+    "file": "screenshots/086.png",
+    "title": "地块人工成本：按地块分摊筐数、公斤及人工费",
+    "note": "",
+    "phase": "continuous",
+    "time": "2026-11-28T01:58:58.971Z",
+    "evidenceStatus": "CAPTURED"
+  },
+  {
+    "file": "screenshots/087.png",
+    "title": "导入异常：一行缺姓名，整批不能提交",
+    "note": "",
+    "phase": "importValidation",
+    "time": "2026-11-28T01:59:13.519Z",
+    "evidenceStatus": "CAPTURED"
+  },
+  {
+    "file": "screenshots/088.png",
+    "title": "整批回滚核对：有效行W006也未提前落库",
+    "note": "",
+    "phase": "importValidation",
+    "time": "2026-11-28T01:59:13.851Z",
+    "evidenceStatus": "CAPTURED"
+  },
+  {
+    "file": "screenshots/089.png",
+    "title": "导入预览：已有工号跳过，新工人待新增",
+    "note": "",
+    "phase": "importValidation",
+    "time": "2026-11-28T01:59:14.207Z",
+    "evidenceStatus": "CAPTURED"
+  },
+  {
+    "file": "screenshots/090.png",
+    "title": "整批导入成功：工人W006新增，原五人未重复",
+    "note": "",
+    "phase": "importValidation",
+    "time": "2026-11-28T01:59:14.611Z",
+    "evidenceStatus": "CAPTURED"
+  },
+  {
+    "file": "screenshots/091.png",
+    "title": "农场概览：工资、产量、产品排行及每日趋势",
+    "note": "",
+    "phase": "overview",
+    "time": "2026-11-28T01:59:17.414Z",
+    "evidenceStatus": "CAPTURED"
+  },
+  {
+    "file": "screenshots/092.png",
+    "title": "重量配置：老板与记录员共用毛重及筐皮重",
+    "note": "",
+    "phase": "overview",
+    "time": "2026-11-28T01:59:17.713Z",
+    "evidenceStatus": "CAPTURED"
+  },
+  {
+    "file": "screenshots/093.png",
+    "title": "账号管理：原老板和两名记录员账号密码保留",
+    "note": "",
+    "phase": "overview",
+    "time": "2026-11-28T01:59:18.008Z",
+    "evidenceStatus": "CAPTURED"
+  },
+  {
+    "file": "screenshots/094.png",
+    "title": "核对中心：集中处理签字变化和业务异常",
+    "note": "",
+    "phase": "overview",
+    "time": "2026-11-28T01:59:18.411Z",
+    "evidenceStatus": "CAPTURED"
+  },
+  {
+    "file": "screenshots/095.png",
+    "title": "操作日志：按操作人追查业务变化及原因",
+    "note": "",
+    "phase": "overview",
+    "time": "2026-11-28T01:59:18.734Z",
+    "evidenceStatus": "CAPTURED"
+  },
+  {
+    "file": "screenshots/096.png",
+    "title": "操作前后数据：完整查看本次变更内容",
+    "note": "",
+    "phase": "overview",
+    "time": "2026-11-28T01:59:19.066Z",
+    "evidenceStatus": "CAPTURED"
+  },
+  {
+    "file": "screenshots/097.png",
+    "title": "经营助手：当前版本独立聊天工作区",
+    "note": "",
+    "phase": "assistantProbe",
+    "time": "2026-11-28T02:00:12.002Z",
+    "evidenceStatus": "CAPTURED"
+  },
+  {
+    "file": "screenshots/098.png",
+    "title": "经营助手首页：只读查询账本并解释经营数据",
+    "note": "",
+    "phase": "assistant",
+    "time": "2026-11-28T02:00:21.779Z",
+    "evidenceStatus": "CAPTURED"
+  },
+  {
+    "file": "screenshots/099.png",
+    "title": "测试中断：assistant",
+    "note": "locator.innerText: Timeout 12000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('dialog', { name: '设置', exact: true })\u001b[22m\n",
+    "phase": "assistant",
+    "time": "2026-11-28T02:00:34.066Z",
+    "evidenceStatus": "AUTOMATION_INTERRUPTED"
+  },
+  {
+    "file": "screenshots/100.png",
+    "title": "经营助手首页：只读查询账本并解释经营数据",
+    "note": "",
+    "phase": "assistant",
+    "time": "2026-11-28T02:00:43.346Z",
+    "evidenceStatus": "CAPTURED"
+  },
+  {
+    "file": "screenshots/101.png",
+    "title": "助手外观设置：深色、浅色及跟随系统",
+    "note": "",
+    "phase": "assistant",
+    "time": "2026-11-28T02:00:43.618Z",
+    "evidenceStatus": "CAPTURED"
+  },
+  {
+    "file": "screenshots/102.png",
+    "title": "助手模型设置：已配置状态可见，密钥不回显",
+    "note": "",
+    "phase": "assistant",
+    "time": "2026-11-28T02:00:43.882Z",
+    "evidenceStatus": "CAPTURED"
+  },
+  {
+    "file": "screenshots/103.png",
+    "title": "经营助手真实问答：查询11月工资并提供业务依据",
+    "note": "",
+    "phase": "assistant",
+    "time": "2026-11-28T02:00:48.313Z",
+    "evidenceStatus": "CAPTURED"
+  },
+  {
+    "file": "screenshots/104.png",
+    "title": "助手复制回答：方便保留查询结果",
+    "note": "",
+    "phase": "assistant",
+    "time": "2026-11-28T02:00:48.602Z",
+    "evidenceStatus": "CAPTURED"
+  },
+  {
+    "file": "screenshots/105.png",
+    "title": "助手会话持久化：刷新后问题和回答仍保留",
+    "note": "",
+    "phase": "assistant",
+    "time": "2026-11-28T02:00:48.995Z",
+    "evidenceStatus": "CAPTURED"
+  },
+  {
+    "file": "screenshots/106.png",
+    "title": "助手会话重命名：按月份整理查询历史",
+    "note": "",
+    "phase": "assistant",
+    "time": "2026-11-28T02:00:49.368Z",
+    "evidenceStatus": "CAPTURED"
+  },
+  {
+    "file": "screenshots/107.png",
+    "title": "编辑问题保留分支：旧问题和回答可以切回",
+    "note": "",
+    "phase": "assistant",
+    "time": "2026-11-28T02:00:51.543Z",
+    "evidenceStatus": "CAPTURED"
+  },
+  {
+    "file": "screenshots/108.png",
+    "title": "切回历史分支：保留原始详细工资问答",
+    "note": "",
+    "phase": "assistant",
+    "time": "2026-11-28T02:00:51.818Z",
+    "evidenceStatus": "CAPTURED"
+  },
+  {
+    "file": "screenshots/109.png",
+    "title": "联网搜索校验：内部工资关键词不能发到公开搜索",
+    "note": "",
+    "phase": "assistant",
+    "time": "2026-11-28T02:00:52.226Z",
+    "evidenceStatus": "CAPTURED"
+  },
+  {
+    "file": "screenshots/110.png",
+    "title": "助手附件：CSV上传解析，作为分析资料保留",
+    "note": "",
+    "phase": "assistant",
+    "time": "2026-11-28T02:00:53.330Z",
+    "evidenceStatus": "CAPTURED"
+  },
+  {
+    "file": "screenshots/111.png",
+    "title": "助手附件分析：20公斤乘4元等于80元，不写入业务账",
+    "note": "",
+    "phase": "assistant",
+    "time": "2026-11-28T02:00:55.447Z",
+    "evidenceStatus": "CAPTURED"
+  },
+  {
+    "file": "screenshots/112.png",
+    "title": "返回账本：从经营助手回到业务页面",
+    "note": "",
+    "phase": "assistant",
+    "time": "2026-11-28T02:00:55.806Z",
+    "evidenceStatus": "CAPTURED"
+  },
+  {
+    "file": "screenshots/113.png",
+    "title": "工资月份筛选：独立于账本月份，切页后仍保留10月",
+    "note": "",
+    "phase": "monthFilter",
+    "time": "2026-11-28T02:01:08.691Z",
+    "evidenceStatus": "CAPTURED"
+  },
+  {
+    "file": "screenshots/114.png",
+    "title": "月度工资导出：全部匹配工人的当前应发金额",
+    "note": "",
+    "phase": "monthFilter",
+    "time": "2026-11-28T02:01:09.304Z",
+    "evidenceStatus": "CAPTURED"
+  },
+  {
+    "file": "screenshots/115.png",
+    "title": "测试中断：metrics",
+    "note": "expect(locator).toBeVisible() failed\n\nLocator: getByRole('heading', { name: '产品重量排行' })\nExpected: visible\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n  - Expect \"toBeVisible\" getByRole('heading', { name: '产品重量排行' }) with timeout 5000ms\n  - waiting for getByRole('heading', { name: '产品重量排行' })\n",
+    "phase": "metrics",
+    "time": "2026-11-28T02:01:16.991Z",
+    "evidenceStatus": "AUTOMATION_INTERRUPTED"
+  },
+  {
+    "file": "screenshots/116.png",
+    "title": "测试中断：validation",
+    "note": "Missing batch T1 一号棚番茄第一茬",
+    "phase": "validation",
+    "time": "2026-11-28T02:02:32.004Z",
+    "evidenceStatus": "AUTOMATION_INTERRUPTED"
+  },
+  {
+    "file": "screenshots/117.png",
+    "title": "业务唯一性：选择已有时段后转为增加采摘量，避免重复建账",
+    "note": "",
+    "phase": "validation",
+    "time": "2026-11-28T02:03:00.584Z",
+    "evidenceStatus": "CAPTURED"
+  },
+  {
+    "file": "screenshots/118.png",
+    "title": "同步中心：联网操作直接入账，无待传积压",
+    "note": "",
+    "phase": "validation",
+    "time": "2026-11-28T02:03:00.898Z",
+    "evidenceStatus": "CAPTURED"
+  },
+  {
+    "file": "screenshots/119.png",
+    "title": "扣皮校验：毛重21公斤不足扣25公斤皮重，禁止入账",
+    "note": "",
+    "phase": "validation",
+    "time": "2026-11-28T02:03:01.659Z",
+    "evidenceStatus": "CAPTURED"
+  },
+  {
+    "file": "screenshots/120.png",
+    "title": "记录员权限：可查工资，账号及全局日志接口拒绝访问",
+    "note": "",
+    "phase": "validation",
+    "time": "2026-11-28T02:03:02.028Z",
+    "evidenceStatus": "CAPTURED"
+  },
+  {
+    "file": "screenshots/121.png",
+    "title": "退出登录：刷新后仍需重新认证",
+    "note": "",
+    "phase": "validation",
+    "time": "2026-11-28T02:03:02.403Z",
+    "evidenceStatus": "CAPTURED"
+  },
+  {
+    "file": "screenshots/122.png",
+    "title": "登录校验：错误密码被拒绝，原账号密码未改动",
+    "note": "",
+    "phase": "validation",
+    "time": "2026-11-28T02:03:02.775Z",
+    "evidenceStatus": "CAPTURED"
+  },
+  {
+    "file": "screenshots/123.png",
+    "title": "统计按公斤查看：比较各产品和工人的计重产量",
+    "note": "",
+    "phase": "metrics",
+    "time": "2026-11-28T02:03:11.345Z",
+    "evidenceStatus": "CAPTURED"
+  },
+  {
+    "file": "screenshots/124.png",
+    "title": "统计按筐查看：计件产量独立统计",
+    "note": "",
+    "phase": "metrics",
+    "time": "2026-11-28T02:03:11.665Z",
+    "evidenceStatus": "CAPTURED"
+  },
+  {
+    "file": "screenshots/125.png",
+    "title": "统计按金额查看：工资排行、占比和日趋势",
+    "note": "",
+    "phase": "metrics",
+    "time": "2026-11-28T02:03:11.981Z",
+    "evidenceStatus": "CAPTURED"
+  },
+  {
+    "file": "screenshots/126.png",
+    "title": "整月追溯涨价：6筐按3.2元重算，总工资27.20元",
+    "note": "",
+    "phase": "pricing",
+    "time": "2026-11-28T02:03:15.310Z",
+    "evidenceStatus": "CAPTURED"
+  },
+  {
+    "file": "screenshots/127.png",
+    "title": "调价历史保护：第一版月报仍保留23元",
+    "note": "",
+    "phase": "pricing",
+    "time": "2026-11-28T02:03:15.624Z",
+    "evidenceStatus": "CAPTURED"
+  },
+  {
+    "file": "screenshots/128.png",
+    "title": "追溯降价拦截：不得减少已发生劳动的工资",
+    "note": "",
+    "phase": "pricing",
+    "time": "2026-11-28T02:03:16.102Z",
+    "evidenceStatus": "CAPTURED"
+  },
+  {
+    "file": "screenshots/129.png",
+    "title": "多日真实场景：6名工人连续10天采摘，共60笔历史补录",
+    "note": "",
+    "phase": "historicalData",
+    "time": "2026-11-28T02:03:23.757Z",
+    "evidenceStatus": "CAPTURED"
+  },
+  {
+    "file": "screenshots/130.png",
+    "title": "采摘分页：超过一页的数据可翻页查询",
+    "note": "",
+    "phase": "historicalData",
+    "time": "2026-11-28T02:03:24.134Z",
+    "evidenceStatus": "CAPTURED"
+  },
+  {
+    "file": "screenshots/131.png",
+    "title": "采摘条件查询：按工号查新工人的历史劳动",
+    "note": "",
+    "phase": "historicalData",
+    "time": "2026-11-28T02:03:24.468Z",
+    "evidenceStatus": "CAPTURED"
+  },
+  {
+    "file": "screenshots/132.png",
+    "title": "当前版本复核：地块资料",
+    "note": "",
+    "phase": "currentReview",
+    "time": "2026-11-28T02:03:40.290Z",
+    "evidenceStatus": "CAPTURED"
+  },
+  {
+    "file": "screenshots/133.png",
+    "title": "当前版本复核：种植档案",
+    "note": "",
+    "phase": "currentReview",
+    "time": "2026-11-28T02:03:40.586Z",
+    "evidenceStatus": "CAPTURED"
+  },
+  {
+    "file": "screenshots/134.png",
+    "title": "当前版本复核：农事履历",
+    "note": "",
+    "phase": "currentReview",
+    "time": "2026-11-28T02:03:40.856Z",
+    "evidenceStatus": "CAPTURED"
+  },
+  {
+    "file": "screenshots/135.png",
+    "title": "当前版本复核：采收去向",
+    "note": "",
+    "phase": "currentReview",
+    "time": "2026-11-28T02:03:41.209Z",
+    "evidenceStatus": "CAPTURED"
+  },
+  {
+    "file": "screenshots/136.png",
+    "title": "当前版本复核：送货销售",
+    "note": "",
+    "phase": "currentReview",
+    "time": "2026-11-28T02:03:41.492Z",
+    "evidenceStatus": "CAPTURED"
+  },
+  {
+    "file": "screenshots/137.png",
+    "title": "当前版本复核：客户资料",
+    "note": "",
+    "phase": "currentReview",
+    "time": "2026-11-28T02:03:41.763Z",
+    "evidenceStatus": "CAPTURED"
+  },
+  {
+    "file": "screenshots/138.png",
+    "title": "当前版本复核：客户货款",
+    "note": "",
+    "phase": "currentReview",
+    "time": "2026-11-28T02:03:42.036Z",
+    "evidenceStatus": "CAPTURED"
+  },
+  {
+    "file": "screenshots/139.png",
+    "title": "当前版本复核：生产费用",
+    "note": "",
+    "phase": "currentReview",
+    "time": "2026-11-28T02:03:42.309Z",
+    "evidenceStatus": "CAPTURED"
+  },
+  {
+    "file": "screenshots/140.png",
+    "title": "当前版本复核：成本经营",
+    "note": "",
+    "phase": "currentReview",
+    "time": "2026-11-28T02:03:42.599Z",
+    "evidenceStatus": "CAPTURED"
+  },
+  {
+    "file": "screenshots/141.png",
+    "title": "当前版本复核：核对中心",
+    "note": "",
+    "phase": "currentReview",
+    "time": "2026-11-28T02:03:42.881Z",
+    "evidenceStatus": "CAPTURED"
+  },
+  {
+    "file": "screenshots/142.png",
+    "title": "当前客户对账：配送客户结清，农贸客户保留4元多收",
+    "note": "",
+    "phase": "currentReview",
+    "time": "2026-11-28T02:03:43.249Z",
+    "evidenceStatus": "CAPTURED"
+  },
+  {
+    "file": "screenshots/143.png",
+    "title": "每日核对打印版：生成真实PDF，含上午下午明细和签字栏",
+    "note": "PDF生成后浏览器触发afterprint清空打印层；截图为空。PDF内容已独立核验，改用最终月报内容截图和PDF渲染预览。",
+    "phase": "currentReview",
+    "time": "2026-11-28T02:03:44.039Z",
+    "evidenceStatus": "BLANK_AFTER_PDF_PRINT"
+  },
+  {
+    "file": "screenshots/144.png",
+    "title": "最新月报打印版：六名工人全部汇总并保留签名栏",
+    "note": "PDF生成后浏览器触发afterprint清空打印层；截图为空。PDF内容已独立核验，改用最终月报内容截图和PDF渲染预览。",
+    "phase": "currentReview",
+    "time": "2026-11-28T02:03:44.873Z",
+    "evidenceStatus": "BLANK_AFTER_PDF_PRINT"
+  },
+  {
+    "file": "screenshots/145.png",
+    "title": "最终月度工资：含10天历史采摘和本次更正、调价",
+    "note": "",
+    "phase": "currentReview",
+    "time": "2026-11-28T02:03:45.328Z",
+    "evidenceStatus": "CAPTURED"
+  },
+  {
+    "file": "screenshots/146.png",
+    "title": "手机宽度概览：390像素下查看本月工资和采摘",
+    "note": "",
+    "phase": "mobile",
+    "time": "2026-11-28T02:03:51.294Z",
+    "evidenceStatus": "CAPTURED"
+  },
+  {
+    "file": "screenshots/147.png",
+    "title": "手机采摘账本：现场查找工人和历史记录",
+    "note": "",
+    "phase": "mobile",
+    "time": "2026-11-28T02:03:52.020Z",
+    "evidenceStatus": "CAPTURED"
+  },
+  {
+    "file": "screenshots/148.png",
+    "title": "手机采摘录入：支持日期、时段、工人及扣皮输入",
+    "note": "",
+    "phase": "mobile",
+    "time": "2026-11-28T02:03:52.381Z",
+    "evidenceStatus": "CAPTURED"
+  },
+  {
+    "file": "screenshots/149.png",
+    "title": "手机经营助手：问题输入和新会话入口",
+    "note": "",
+    "phase": "mobile",
+    "time": "2026-11-28T02:03:52.969Z",
+    "evidenceStatus": "CAPTURED"
+  },
+  {
+    "file": "screenshots/150.png",
+    "title": "手机助手会话抽屉：查看当前账号历史，账号之间隔离",
+    "note": "",
+    "phase": "mobile",
+    "time": "2026-11-28T02:03:53.199Z",
+    "evidenceStatus": "CAPTURED"
+  },
+  {
+    "file": "screenshots/151.png",
+    "title": "测试中断：multiBusiness",
+    "note": "locator.fill: Timeout 12000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('dialog', { name: '农场业务登记' }).getByLabel(/^联系电话/)\u001b[22m\n",
+    "phase": "multiBusiness",
+    "time": "2026-11-28T02:04:58.646Z",
+    "evidenceStatus": "AUTOMATION_INTERRUPTED"
+  },
+  {
+    "file": "screenshots/152.png",
+    "title": "多批次送货：番茄1筐10元加黄瓜2公斤8元，合计18元",
+    "note": "",
+    "phase": "multiBusiness",
+    "time": "2026-11-28T02:05:10.414Z",
+    "evidenceStatus": "CAPTURED"
+  },
+  {
+    "file": "screenshots/153.png",
+    "title": "跨单收款分配：20元分配12元和8元，尚欠6元",
+    "note": "",
+    "phase": "multiBusiness",
+    "time": "2026-11-28T02:05:11.858Z",
+    "evidenceStatus": "CAPTURED"
+  },
+  {
+    "file": "screenshots/154.png",
+    "title": "待核对退货：收回实物后先隔离，不直接恢复可送量",
+    "note": "",
+    "phase": "multiBusiness",
+    "time": "2026-11-28T02:05:12.439Z",
+    "evidenceStatus": "CAPTURED"
+  },
+  {
+    "file": "screenshots/155.png",
+    "title": "坏货退货核对：转为损耗，不恢复可销售余量",
+    "note": "",
+    "phase": "multiBusiness",
+    "time": "2026-11-28T02:05:12.888Z",
+    "evidenceStatus": "CAPTURED"
+  },
+  {
+    "file": "screenshots/156.png",
+    "title": "退货后逐单对账：一单尚欠6元、另一单多收4元",
+    "note": "",
+    "phase": "multiBusiness",
+    "time": "2026-11-28T02:05:13.195Z",
+    "evidenceStatus": "CAPTURED"
+  },
+  {
+    "file": "screenshots/157.png",
+    "title": "测试中断：multiBusiness",
+    "note": "locator.click: Timeout 12000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('button', { name: '新增抵扣', exact: true })\u001b[22m\n",
+    "phase": "multiBusiness",
+    "time": "2026-11-28T02:05:25.483Z",
+    "evidenceStatus": "AUTOMATION_INTERRUPTED"
+  },
+  {
+    "file": "screenshots/158.png",
+    "title": "助手重新生成：保留原回答，支持分支切换",
+    "note": "",
+    "phase": "assistantMore",
+    "time": "2026-11-28T02:05:32.179Z",
+    "evidenceStatus": "CAPTURED"
+  },
+  {
+    "file": "screenshots/159.png",
+    "title": "助手停止生成：中止长回答并保留已生成内容",
+    "note": "",
+    "phase": "assistantMore",
+    "time": "2026-11-28T02:05:32.520Z",
+    "evidenceStatus": "CAPTURED"
+  },
+  {
+    "file": "screenshots/160.png",
+    "title": "助手删除会话确认：说明消息、分支和附件将一并删除",
+    "note": "",
+    "phase": "assistantMore",
+    "time": "2026-11-28T02:05:34.264Z",
+    "evidenceStatus": "CAPTURED"
+  },
+  {
+    "file": "screenshots/161.png",
+    "title": "助手会话删除完成：其他业务场景及查询会话保留",
+    "note": "",
+    "phase": "assistantMore",
+    "time": "2026-11-28T02:05:34.538Z",
+    "evidenceStatus": "CAPTURED"
+  },
+  {
+    "file": "screenshots/162.png",
+    "title": "助手深度思考与公开搜索：真实服务返回结果或明确错误",
+    "note": "",
+    "phase": "assistantMore",
+    "time": "2026-11-28T02:05:40.263Z",
+    "evidenceStatus": "FUNCTION_FAILED"
+  },
+  {
+    "file": "screenshots/163.png",
+    "title": "跨单抵扣后补收：抵4元再收2元，社区客户结清",
+    "note": "",
+    "phase": "multiResume",
+    "time": "2026-11-28T02:05:59.808Z",
+    "evidenceStatus": "CAPTURED"
+  },
+  {
+    "file": "screenshots/164.png",
+    "title": "跨茬费用分配：300元肥料费由番茄100元、黄瓜200元承担",
+    "note": "",
+    "phase": "multiResume",
+    "time": "2026-11-28T02:06:00.264Z",
+    "evidenceStatus": "CAPTURED"
+  },
+  {
+    "file": "screenshots/165.png",
+    "title": "当前版离线保存：赵玉芳1筐保存在本机等待补传",
+    "note": "",
+    "phase": "offlineCurrent",
+    "time": "2026-11-28T02:06:39.182Z",
+    "evidenceStatus": "CAPTURED"
+  },
+  {
+    "file": "screenshots/166.png",
+    "title": "当前版离线刷新：队列及录入内容仍在",
+    "note": "",
+    "phase": "offlineCurrent",
+    "time": "2026-11-28T02:06:39.615Z",
+    "evidenceStatus": "CAPTURED"
+  },
+  {
+    "file": "screenshots/167.png",
+    "title": "离线关闭重开：同一账号的待传记录仍保留",
+    "note": "",
+    "phase": "offlineCurrent",
+    "time": "2026-11-28T02:06:40.341Z",
+    "evidenceStatus": "CAPTURED"
+  },
+  {
+    "file": "screenshots/168.png",
+    "title": "当前版自动补传：联网后队列清零且只入账一次",
+    "note": "",
+    "phase": "offlineCurrent",
+    "time": "2026-11-28T02:06:40.719Z",
+    "evidenceStatus": "CAPTURED"
+  },
+  {
+    "file": "screenshots/169.png",
+    "title": "当前版协作冲突：最新2筐与本次3筐同时展示",
+    "note": "",
+    "phase": "offlineCurrent",
+    "time": "2026-11-28T02:06:42.451Z",
+    "evidenceStatus": "CAPTURED"
+  },
+  {
+    "file": "screenshots/170.png",
+    "title": "冲突核对重提：使用最新版本保存3筐，工资9.60元",
+    "note": "",
+    "phase": "offlineCurrent",
+    "time": "2026-11-28T02:06:42.878Z",
+    "evidenceStatus": "CAPTURED"
+  },
+  {
+    "file": "screenshots/171.png",
+    "title": "独立深度思考：验证模型计算及思考内容",
+    "note": "",
+    "phase": "assistantThinking",
+    "time": "2026-11-28T02:06:56.340Z",
+    "evidenceStatus": "FUNCTION_FAILED"
+  },
+  {
+    "file": "screenshots/172.png",
+    "title": "助手附件格式验证：手机采摘界面.png",
+    "note": "",
+    "phase": "attachments",
+    "time": "2026-11-28T02:07:44.010Z",
+    "evidenceStatus": "CAPTURED"
+  },
+  {
+    "file": "screenshots/173.png",
+    "title": "助手附件格式验证：月度工资核对表.pdf",
+    "note": "",
+    "phase": "attachments",
+    "time": "2026-11-28T02:07:46.633Z",
+    "evidenceStatus": "CAPTURED"
+  },
+  {
+    "file": "screenshots/174.png",
+    "title": "助手附件格式验证：月度工资.xlsx",
+    "note": "",
+    "phase": "attachments",
+    "time": "2026-11-28T02:07:49.247Z",
+    "evidenceStatus": "CAPTURED"
+  },
+  {
+    "file": "screenshots/175.png",
+    "title": "助手附件格式验证：退货处理说明.docx",
+    "note": "",
+    "phase": "attachments",
+    "time": "2026-11-28T02:07:51.849Z",
+    "evidenceStatus": "CAPTURED"
+  },
+  {
+    "file": "screenshots/176.png",
+    "title": "多格式附件问答：PDF、Excel、Word及图片用于分析",
+    "note": "",
+    "phase": "attachments",
+    "time": "2026-11-28T02:07:59.521Z",
+    "evidenceStatus": "CAPTURED"
+  },
+  {
+    "file": "screenshots/177.png",
+    "title": "助手账号隔离：记录员不能读取老板会话及其附件",
+    "note": "",
+    "phase": "attachments",
+    "time": "2026-11-28T02:08:00.346Z",
+    "evidenceStatus": "CAPTURED"
+  },
+  {
+    "file": "screenshots/178.png",
+    "title": "测试中断：finalize",
+    "note": "expect(locator).toContainText(expected) failed\n\nLocator: locator('.daily-table tbody tr').filter({ hasText: 'W001' })\nExpected substring: \"需重签\"\nReceived string:    \"W001张建国上午 采摘一组 · 番茄：采摘筐数 6筐下午 采摘一组 · 黄瓜：采摘重量 10公斤番茄：采摘筐数 6筐黄瓜：采摘重量 10公斤19.208.0027.20需重新签字农场老板 · 2026-11-28T09:54:52登记已签字\"\nTimeout: 5000ms\n\nCall log:\n  - Expect \"toContainText\" locator('.daily-table tbody tr').filter({ hasText: 'W001' }) with timeout 5000ms\n  - waiting for locator('.daily-table tbody tr').filter({ hasText: 'W001' })\n    12 × locator resolved to <tr>…</tr>\n       - unexpected value \"W001张建国上午 采摘一组 · 番茄：采摘筐数 6筐下午 采摘一组 · 黄瓜：采摘重量 10公斤番茄：采摘筐数 6筐黄瓜：采摘重量 10公斤19.208.0027.20需重新签字农场老板 · 2026-11-28T09:54:52登记已签字\"\n",
+    "phase": "finalize",
+    "time": "2026-11-28T02:08:41.545Z",
+    "evidenceStatus": "AUTOMATION_INTERRUPTED"
+  },
+  {
+    "file": "screenshots/179.png",
+    "title": "每日签字差异：数量和工资变化后提示重新核对",
+    "note": "",
+    "phase": "finalize",
+    "time": "2026-11-28T02:08:50.607Z",
+    "evidenceStatus": "CAPTURED"
+  },
+  {
+    "file": "screenshots/180.png",
+    "title": "每日打印差异：历史纸表和当前采摘账目对照",
+    "note": "",
+    "phase": "finalize",
+    "time": "2026-11-28T02:08:50.946Z",
+    "evidenceStatus": "CAPTURED"
+  },
+  {
+    "file": "screenshots/181.png",
+    "title": "正式月报全员范围：屏幕只查一人，预览仍包含全六人",
+    "note": "",
+    "phase": "finalize",
+    "time": "2026-11-28T02:08:51.746Z",
+    "evidenceStatus": "CAPTURED"
+  },
+  {
+    "file": "screenshots/182.png",
+    "title": "最终正式工资核对表：包含72笔采摘及全部六人工资",
+    "note": "PDF生成后浏览器触发afterprint清空打印层；截图为空。PDF内容已独立核验，改用最终月报内容截图和PDF渲染预览。",
+    "phase": "finalize",
+    "time": "2026-11-28T02:08:52.262Z",
+    "evidenceStatus": "BLANK_AFTER_PDF_PRINT"
+  },
+  {
+    "file": "screenshots/183.png",
+    "title": "最终工资列表：当前工资与全部月报版本保留",
+    "note": "",
+    "phase": "finalize",
+    "time": "2026-11-28T02:08:52.799Z",
+    "evidenceStatus": "CAPTURED"
+  },
+  {
+    "file": "screenshots/184.png",
+    "title": "最终客户对账：三名客户结算结果及4元多收保留",
+    "note": "",
+    "phase": "finalize",
+    "time": "2026-11-28T02:08:53.641Z",
+    "evidenceStatus": "CAPTURED"
+  },
+  {
+    "file": "screenshots/185.png",
+    "title": "最终成本经营：采摘人工、农事和跨茬费用全部纳入",
+    "note": "",
+    "phase": "finalize",
+    "time": "2026-11-28T02:08:53.930Z",
+    "evidenceStatus": "CAPTURED"
+  },
+  {
+    "file": "screenshots/186.png",
+    "title": "测试中断：printEvidence",
+    "note": "expect(locator).toContainText(expected) failed\n\nLocator: getByRole('dialog', { name: '月报历史版本' })\nExpected substring: \"1453.20\"\nReceived string:    \"月报历史版本关闭2026-11 月度工资核对表第 4 版 · 2026-11-28T10:08:51 · 农场老板版本编号 a2103b60-248f-448c-9876-ea8124d4f0cc签字确认本人当月采摘量和应发工资。工号姓名采摘筐数采摘公斤数应发工资（元）签名签字日期W001张建国6302260.80W002李秀兰7030251.20W003王海生0355258.00W004陈春梅6520224.00W005刘志强2.5292241.60W006赵玉芳680217.60需补签应发合计1,453.20\"\nTimeout: 5000ms\n\nCall log:\n  - Expect \"toContainText\" getByRole('dialog', { name: '月报历史版本' }) with timeout 5000ms\n  - waiting for getByRole('dialog', { name: '月报历史版本' })\n    14 × locator resolved to <section role=\"dialog\" aria-modal=\"true\" aria-label=\"月报历史版本\" class=\"modal wide-modal\">…</section>\n       - unexpected value \"月报历史版本关闭2026-11 月度工资核对表第 4 版 · 2026-11-28T10:08:51 · 农场老板版本编号 a2103b60-248f-448c-9876-ea8124d4f0cc签字确认本人当月采摘量和应发工资。工号姓名采摘筐数采摘公斤数应发工资（元）签名签字日期W001张建国6302260.80W002李秀兰7030251.20W003王海生0355258.00W004陈春梅6520224.00W005刘志强2.5292241.60W006赵玉芳680217.60需补签应发合计1,453.20\"\n",
+    "phase": "printEvidence",
+    "time": "2026-11-28T02:10:35.696Z",
+    "evidenceStatus": "AUTOMATION_INTERRUPTED"
+  },
+  {
+    "file": "screenshots/187.png",
+    "title": "最终月报内容：第4版、六名工人、合计1453.20元及签字栏",
+    "note": "",
+    "phase": "printEvidence",
+    "time": "2026-11-28T02:10:45.770Z",
+    "evidenceStatus": "CAPTURED"
+  },
+  {
+    "file": "screenshots/188.png",
+    "title": "每日核对打印内容：历史表格及当前变化完整可查",
+    "note": "",
+    "phase": "printEvidence",
+    "time": "2026-11-28T02:10:46.188Z",
+    "evidenceStatus": "CAPTURED"
+  }
+]

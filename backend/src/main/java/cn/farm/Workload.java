@@ -24,19 +24,19 @@ public class Workload {
         if(!allowed.keySet().containsAll(q.keySet()))throw new Problem(400,"录入项与当前规则不一致");
         if(in.weighings()!=null)for(var item:in.weighings().entrySet()){
             String key=item.getKey();Weighing w=item.getValue();
-            if(w==null||!(rule.mode().equals("ALLOCATE")&&key.equals("totalWeight"))&&!(rule.mode().equals("SEGMENTS")&&"WEIGHT".equals(allowed.get(key))))throw new Problem(400,"扣皮只能用于对应的重量输入项");
+            if(w==null||!(rule.mode().equals("ALLOCATE")&&key.equals("totalWeight"))&&!(rule.mode().equals("SEGMENTS")&&"WEIGHT".equals(allowed.get(key))))throw new Problem(400,"扣筐重只能用于对应的重量输入项");
             if(w.grossId()!=null){
                 verifyPreset("GROSS",w.grossId(),w.grossRevision(),w.gross(),in.weightUnit());
-                verifyPreset("BASKET",w.basketId(),w.basketRevision(),w.basketWeight(),in.weightUnit());
             }
             BigDecimal tare;
             if(w.basketId()!=null&&!w.basketId().isBlank()){
-                if(!db.exists("SELECT id FROM basket_type WHERE id=?",w.basketId())||w.count()==null||w.count()<1||w.count()>100000)throw new Problem(400,"请选择有效筐型和实际筐数");
+                if(!db.exists("SELECT id FROM basket_type WHERE id=?",w.basketId())||w.count()==null||w.count()<1||w.count()>100000)throw new Problem(400,"请选择有效筐重和实际筐数");
+                if(w.basketRevision()!=null||w.grossId()!=null)verifyPreset("BASKET",w.basketId(),w.basketRevision(),w.basketWeight(),in.weightUnit());
                 // A cached unit tare is a snapshot in the selected input unit; later catalogue changes must not rewrite it.
                 tare=number(w.basketWeight()).multiply(BigDecimal.valueOf(w.count()));
             }else tare=number(w.tare());
             BigDecimal gross=number(w.gross());number(tare);
-            if(gross.compareTo(tare)<0)throw new Problem(400,"毛重不能小于皮重");
+            if(gross.compareTo(tare)<0)throw new Problem(400,"总量不能小于筐重×筐数");
             BigDecimal net=gross.subtract(tare);
             if(key.equals("totalWeight"))weight=net;else q.put(key,net);
         }
@@ -49,7 +49,7 @@ public class Workload {
         else weight=null;
         return new Inputs(q,weight,"kg");
     }
-    public List<Map<String,Object>> plots(String record){return db.rows("SELECT * FROM record_plot WHERE record_id=? ORDER BY group_id,plot_id",record);}
+    public List<Map<String,Object>> plots(String record){return db.rows("SELECT * FROM record_plot WHERE record_id=? ORDER BY group_id,plot_id,batch_id",record);}
     void seed(String record,Map<String,Object> old,Rule rule){
         if(old==null)return;
         if(!plots(record).isEmpty()){
@@ -57,56 +57,51 @@ public class Workload {
             return;
         }
         var groups=groups(record);
-        if(groups.isEmpty())db.jdbc.update("INSERT INTO record_plot VALUES(?,?,?,?,?,?)",record,"","","未分组","未指定地块",db.json.write(normalize(db.json.read(str(old,"inputs_json"),Inputs.class),rule)));
-        else for(var g:groups)db.jdbc.update("INSERT INTO record_plot VALUES(?,?,?,?,?,?)",record,str(g,"group_id"),"",str(g,"group_name"),"未指定地块",str(g,"inputs_json"));
+        if(groups.isEmpty())db.jdbc.update("INSERT INTO record_plot(record_id,group_id,plot_id,group_name,plot_name,inputs_json) VALUES(?,?,?,?,?,?)",record,"","","未分组","未指定地块",db.json.write(normalize(db.json.read(str(old,"inputs_json"),Inputs.class),rule)));
+        else for(var g:groups)db.jdbc.update("INSERT INTO record_plot(record_id,group_id,plot_id,group_name,plot_name,inputs_json) VALUES(?,?,?,?,?,?)",record,str(g,"group_id"),"",str(g,"group_name"),"未指定地块",str(g,"inputs_json"));
     }
     public Inputs apply(Operation op,Map<String,Object> old,Rule rule){
-        Entry entry=op.entry();if(entry==null)throw new Problem(400,"缺少数量操作");
-        if(!Set.of("ADD","CORRECT","MOVE").contains(Objects.toString(entry.mode(),"")))throw new Problem(400,"请选择增加、更正数量或更正地块");
-        if(!entry.mode().equals("ADD")&&(op.reason()==null||op.reason().isBlank()))throw new Problem(400,"更正必须填写原因");
+        Entry e=op.entry();if(e==null||!Set.of("ADD","CORRECT","MOVE").contains(Objects.toString(e.mode(),"")))throw new Problem(400,"请选择增加、更正数量或更正归属");
+        if(!e.mode().equals("ADD")&&(op.reason()==null||op.reason().isBlank()))throw new Problem(400,"更正必须填写原因");
         seed(op.recordId(),old,rule);
-        String group=Objects.toString(entry.groupId(),""),plot=Objects.toString(entry.plotId(),"");
-        var previous=plots(op.recordId()).stream().filter(r->group.equals(str(r,"group_id"))&&plot.equals(str(r,"plot_id"))).findFirst();
+        String group=Objects.toString(e.groupId(),""),plot=Objects.toString(e.plotId(),""),batch="";
+        var previous=plots(op.recordId()).stream().filter(r->group.equals(str(r,"group_id"))&&plot.equals(str(r,"plot_id"))&&batch.equals(str(r,"batch_id"))).findFirst();
         String groupName=group.isBlank()?"未分组":str(db.one("SELECT * FROM farm_group WHERE id=?",group),"name");
         String plotName=plot.isBlank()?"未指定地块":str(db.one("SELECT * FROM farm_plot WHERE id=?",plot),"name");
-        if(entry.mode().equals("ADD")){
+        if(e.mode().equals("ADD")){
             if(!group.isBlank()&&!db.exists("SELECT id FROM farm_group WHERE id=? AND active=TRUE",group))throw new Problem(400,"班组已停用");
             if(!plot.isBlank()&&!db.exists("SELECT id FROM farm_plot WHERE id=? AND active=TRUE",plot))throw new Problem(400,"地块已停用");
         }
-        if(old!=null&&!entry.mode().equals("ADD")&&previous.isEmpty())throw new Problem(400,"该班组地块没有已登记数量");
-        if(entry.mode().equals("MOVE")){
-            String destination=entry.targetPlotId(),destinationGroup=Objects.toString(entry.targetGroupId(),group);
-            if(old==null||destination==null||(plot.equals(destination)&&group.equals(destinationGroup)))throw new Problem(400,"请选择不同的班组或地块");
-            String destName="未指定地块",destGroupName="未分组";
-            if(!destination.isBlank())destName=str(db.one("SELECT * FROM farm_plot WHERE id=? AND active=TRUE",destination),"name");
-            if(!destinationGroup.isBlank())destGroupName=str(db.one("SELECT * FROM farm_group WHERE id=? AND active=TRUE",destinationGroup),"name");
+        if(old!=null&&!e.mode().equals("ADD")&&previous.isEmpty())throw new Problem(400,"该班组地块没有已登记数量");
+        if(e.mode().equals("MOVE")){
+            String dest=Objects.toString(e.targetPlotId(),plot),dg=Objects.toString(e.targetGroupId(),group),dbatch="";
+            if(old==null||dest.equals(plot)&&dg.equals(group)&&dbatch.equals(batch))throw new Problem(400,"请选择不同的班组或地块");
+            String pn=dest.isBlank()?"未指定地块":str(db.one("SELECT * FROM farm_plot WHERE id=? AND active=TRUE",dest),"name"),gn=dg.isBlank()?"未分组":str(db.one("SELECT * FROM farm_group WHERE id=? AND active=TRUE",dg),"name");
             Inputs amount=db.json.read(str(previous.orElseThrow(),"inputs_json"),Inputs.class);
-            var dest=plots(op.recordId()).stream().filter(r->destinationGroup.equals(str(r,"group_id"))&&destination.equals(str(r,"plot_id"))).findFirst();
-            if(dest.isPresent())amount=plus(amount,db.json.read(str(dest.get(),"inputs_json"),Inputs.class));
-            db.jdbc.update("DELETE FROM record_plot WHERE record_id=? AND group_id=? AND plot_id=?",op.recordId(),group,plot);
-            if(dest.isPresent())db.jdbc.update("UPDATE record_plot SET inputs_json=? WHERE record_id=? AND group_id=? AND plot_id=?",db.json.write(amount),op.recordId(),destinationGroup,destination);
-            else db.jdbc.update("INSERT INTO record_plot VALUES(?,?,?,?,?,?)",op.recordId(),destinationGroup,destination,destGroupName,destName,db.json.write(amount));
-            if(group.equals(destinationGroup))return db.json.read(str(old,"inputs_json"),Inputs.class);
+            var target=plots(op.recordId()).stream().filter(r->dg.equals(str(r,"group_id"))&&dest.equals(str(r,"plot_id"))&&dbatch.equals(str(r,"batch_id"))).findFirst();
+            if(target.isPresent())amount=plus(amount,db.json.read(str(target.get(),"inputs_json"),Inputs.class));
+            db.jdbc.update("DELETE FROM record_plot WHERE record_id=? AND group_id=? AND plot_id=? AND batch_id=?",op.recordId(),group,plot,batch);
+            if(target.isPresent())db.jdbc.update("UPDATE record_plot SET inputs_json=? WHERE record_id=? AND group_id=? AND plot_id=? AND batch_id=?",db.json.write(amount),op.recordId(),dg,dest,dbatch);
+            else db.jdbc.update("INSERT INTO record_plot(record_id,group_id,plot_id,group_name,plot_name,inputs_json,batch_id) VALUES(?,?,?,?,?,?,?)",op.recordId(),dg,dest,gn,pn,db.json.write(amount),dbatch);
+            if(group.equals(dg))return db.json.read(str(old,"inputs_json"),Inputs.class);
         }else{
-            Inputs incoming=normalize(entry.inputs(),rule);
-            if(entry.mode().equals("ADD")&&!positive(incoming))throw new Problem(400,"请填写本次增加量");
-            Inputs next=entry.mode().equals("ADD")&&previous.isPresent()?plus(db.json.read(str(previous.get(),"inputs_json"),Inputs.class),incoming):incoming;
-            if(previous.isPresent())db.jdbc.update("UPDATE record_plot SET inputs_json=? WHERE record_id=? AND group_id=? AND plot_id=?",db.json.write(next),op.recordId(),group,plot);
-            else db.jdbc.update("INSERT INTO record_plot VALUES(?,?,?,?,?,?)",op.recordId(),group,plot,groupName,plotName,db.json.write(next));
+            Inputs incoming=normalize(e.inputs(),rule);if(e.mode().equals("ADD")&&!positive(incoming))throw new Problem(400,"请填写本次增加量");
+            Inputs next=e.mode().equals("ADD")&&previous.isPresent()?plus(db.json.read(str(previous.get(),"inputs_json"),Inputs.class),incoming):incoming;
+            if(previous.isPresent())db.jdbc.update("UPDATE record_plot SET inputs_json=? WHERE record_id=? AND group_id=? AND plot_id=? AND batch_id=?",db.json.write(next),op.recordId(),group,plot,batch);
+            else db.jdbc.update("INSERT INTO record_plot(record_id,group_id,plot_id,group_name,plot_name,inputs_json,batch_id) VALUES(?,?,?,?,?,?,?)",op.recordId(),group,plot,groupName,plotName,db.json.write(next),batch);
         }
-        // Preserve the existing group-only view and signing fingerprint: a plot move does not change group totals.
         db.jdbc.update("DELETE FROM record_group WHERE record_id=?",op.recordId());
         var totals=new TreeMap<String,Inputs>();var names=new HashMap<String,String>();
         Inputs total=new Inputs(new TreeMap<>(),rule.mode().equals("ALLOCATE")?BigDecimal.ZERO:null,"kg");
-        for(var row:plots(op.recordId())){
-            Inputs in=db.json.read(str(row,"inputs_json"),Inputs.class);total=plus(total,in);
-            String g=str(row,"group_id");totals.merge(g,in,this::plus);names.put(g,str(row,"group_name"));
-        }
+        for(var row:plots(op.recordId())){Inputs in=db.json.read(str(row,"inputs_json"),Inputs.class);total=plus(total,in);String g=str(row,"group_id");totals.merge(g,in,this::plus);names.put(g,str(row,"group_name"));}
         for(var item:totals.entrySet())db.jdbc.update("INSERT INTO record_group VALUES(?,?,?,?)",op.recordId(),item.getKey(),names.get(item.getKey()),db.json.write(item.getValue()));
-        return entry.mode().equals("MOVE")?db.json.read(str(old,"inputs_json"),Inputs.class):total;
+        return e.mode().equals("MOVE")?db.json.read(str(old,"inputs_json"),Inputs.class):total;
     }
     public List<Map<String,Object>> costs(String record,Rule rule,Quote quote){
-        var allocations=plots(record);if(allocations.isEmpty())return List.of();
+        return costs(plots(record),rule,quote);
+    }
+    public List<Map<String,Object>> costs(List<Map<String,Object>> allocations,Rule rule,Quote quote){
+        if(allocations.isEmpty())return List.of();
         var raw=new ArrayList<BigDecimal>();BigDecimal sum=BigDecimal.ZERO;
         for(var row:allocations){
             Inputs in=normalize(db.json.read(str(row,"inputs_json"),Inputs.class),rule);BigDecimal cost=BigDecimal.ZERO;
@@ -122,7 +117,7 @@ public class Workload {
         var result=new ArrayList<Map<String,Object>>();for(int i=0;i<allocations.size();i++){var row=new LinkedHashMap<>(allocations.get(i));row.put("inputs_json",db.json.write(normalize(db.json.read(str(row,"inputs_json"),Inputs.class),rule)));row.put("amount",amounts.get(i).movePointLeft(2));result.add(row);}return result;
     }
     void verifyPreset(String kind,String preset,Integer revision,BigDecimal value,String unit){
-        if(preset==null||revision==null)throw new Problem(400,"请选择毛重和筐重配置");
+        if(preset==null||revision==null)throw new Problem(400,"请选择有效重量资料版本");
         var rows=db.rows("SELECT weight_kg FROM weight_preset_revision WHERE kind=? AND preset_id=? AND revision=?",kind,preset,revision);
         if(rows.isEmpty()||value==null||pricing.kg(value,unit).compareTo((BigDecimal)rows.getFirst().get("weight_kg"))!=0)throw new Problem(400,"重量与所选配置版本不一致，请重新选择配置");
     }

@@ -1,0 +1,4 @@
+<script setup lang="ts">
+import {experienceEnabled,experienceCount,setExperienceEnabled,clearExperience,exportExperience} from '../experience'
+</script>
+<template><details class="experience-panel no-print"><summary>本机体验观察 · {{experienceEnabled?'记录中':'默认关闭'}}</summary><p>仅记录开启期间的任务耗时、结果和页面性能，不记录姓名、工资、输入内容，不发送到服务器。关闭停止采集；刷新会关闭并清除记录。清除记录也会停止本次观察。</p><label class="check-label"><input type="checkbox" :checked="experienceEnabled" @change="setExperienceEnabled(($event.target as HTMLInputElement).checked)"/>开启本次体验观察</label><div class="button-row"><span>{{experienceCount}} 条 · 最多保留300条</span><button :disabled="!experienceCount&&!experienceEnabled" @click="exportExperience">导出观察记录</button><button :disabled="!experienceCount&&!experienceEnabled" @click="clearExperience">清除观察记录</button></div><small>需先开启再进行任务。INP为本次观测估计；LCP仅在开启后浏览器仍提供该指标时可记录。真实用户收益需要另外验证。</small></details></template>

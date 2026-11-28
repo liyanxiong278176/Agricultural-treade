@@ -1,0 +1,10 @@
+[
+  {
+    "database": "harvest_manual_test",
+    "port": 13318,
+    "accounts": 3,
+    "accountsUnchanged": true,
+    "rowsRemoved": 0,
+    "verifiedAt": "2026-11-27T13:43:31.521680+08:00"
+  }
+]

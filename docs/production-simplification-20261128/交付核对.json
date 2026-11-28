@@ -1,0 +1,314 @@
+{
+  "date": "2026-11-28",
+  "migration": "V15",
+  "deletedRetiredDocuments": 11,
+  "retainedHarvestRecords": 72,
+  "retainedPayrollVersions": 4,
+  "wages": "1453.20",
+  "retainedCustomerAndSalesDocuments": 20,
+  "runtime": [
+    {
+      "base": "http://127.0.0.1:8080",
+      "user": "admin",
+      "health": [
+        200,
+        {
+          "status": "ok"
+        }
+      ],
+      "bootstrapStatus": 200,
+      "bootstrapHasRetiredData": false,
+      "lotsStatus": 200,
+      "lotsCount": 0,
+      "shortageCount": 0,
+      "accountsStatus": 200,
+      "accounts": [],
+      "payrollStatus": 200,
+      "wages": "0",
+      "retiredReadStatuses": {
+        "batch": 410,
+        "activity": 410,
+        "expense": 410,
+        "costs": 410
+      },
+      "plotCatalogStatus": 200,
+      "usersStatus": 200
+    },
+    {
+      "base": "http://127.0.0.1:8082",
+      "user": "admin",
+      "health": [
+        200,
+        {
+          "status": "ok"
+        }
+      ],
+      "bootstrapStatus": 200,
+      "bootstrapHasRetiredData": false,
+      "lotsStatus": 200,
+      "lotsCount": 27,
+      "shortageCount": 0,
+      "accountsStatus": 200,
+      "accounts": [
+        {
+          "customerId": "7fb1eccd-2c99-4dc3-8199-b17721c0cc23",
+          "orders": [
+            {
+              "id": "f2487a80-6628-4e09-ba3d-3e27bf61ba05",
+              "date": "2026-11-28",
+              "amount": "80.0",
+              "returnAmount": 8,
+              "pending": false,
+              "due": "72.0",
+              "paid": "72.0",
+              "unpaid": "0.0"
+            }
+          ],
+          "sales": "80.0",
+          "returns": 8,
+          "received": 72,
+          "refunded": 0,
+          "pendingReceipt": 0,
+          "unpaid": "0.0",
+          "over": "0.0",
+          "pendingOrders": 0,
+          "financialConflict": false,
+          "name": "丰禾生鲜配送",
+          "code": "C-7fb1eccd",
+          "customerName": "丰禾生鲜配送"
+        },
+        {
+          "customerId": "86625f96-ce44-4a61-91a6-c2a1702f8c96",
+          "orders": [
+            {
+              "id": "2ecce9a7-1fdd-4245-ab37-a79cc48aa084",
+              "date": "2026-11-28",
+              "amount": 76,
+              "returnAmount": 0,
+              "pending": false,
+              "due": 76,
+              "paid": "76.0",
+              "unpaid": "0.0"
+            },
+            {
+              "id": "9fff82d5-b158-4cc7-84f9-74256c69c42a",
+              "date": "2026-11-28",
+              "amount": "10.0",
+              "returnAmount": 0,
+              "pending": false,
+              "due": "10.0",
+              "paid": "10.0",
+              "unpaid": "0.0"
+            }
+          ],
+          "sales": "86.0",
+          "returns": 0,
+          "received": 100,
+          "refunded": 10,
+          "pendingReceipt": 0,
+          "unpaid": "0.0",
+          "over": "4.0",
+          "pendingOrders": 0,
+          "financialConflict": false,
+          "name": "惠民农贸档口",
+          "code": "C-86625f96",
+          "customerName": "惠民农贸档口"
+        },
+        {
+          "customerId": "ba926879-6dea-495d-89ef-0ab567144b31",
+          "orders": [
+            {
+              "id": "7e1e0a53-4c3c-4487-81c3-84429a8d9f33",
+              "date": "2026-11-28",
+              "amount": 8,
+              "returnAmount": 4,
+              "pending": false,
+              "due": 4,
+              "paid": 4,
+              "unpaid": 0
+            },
+            {
+              "id": "b6970568-ed69-47fe-8fd0-3fbee6582e03",
+              "date": "2026-11-28",
+              "amount": "18.0",
+              "returnAmount": 0,
+              "pending": false,
+              "due": "18.0",
+              "paid": 18,
+              "unpaid": "0.0"
+            }
+          ],
+          "sales": "26.0",
+          "returns": 4,
+          "received": 22,
+          "refunded": 0,
+          "pendingReceipt": 0,
+          "unpaid": "0.0",
+          "over": 0,
+          "pendingOrders": 0,
+          "financialConflict": false,
+          "name": "邻里社区团购",
+          "code": "C-ba926879",
+          "customerName": "邻里社区团购"
+        }
+      ],
+      "payrollStatus": 200,
+      "wages": "1453.20",
+      "retiredReadStatuses": {
+        "batch": 410,
+        "activity": 410,
+        "expense": 410,
+        "costs": 410
+      },
+      "plotCatalogStatus": 200,
+      "usersStatus": 200,
+      "traceStatus": 200,
+      "traceFields": [
+        "losses",
+        "harvests",
+        "lot",
+        "returns",
+        "deliveries"
+      ]
+    },
+    {
+      "base": "http://127.0.0.1:8082",
+      "user": "recorder",
+      "health": [
+        200,
+        {
+          "status": "ok"
+        }
+      ],
+      "bootstrapStatus": 200,
+      "bootstrapHasRetiredData": false,
+      "lotsStatus": 200,
+      "lotsCount": 27,
+      "shortageCount": 0,
+      "accountsStatus": 200,
+      "accounts": [
+        {
+          "customerId": "7fb1eccd-2c99-4dc3-8199-b17721c0cc23",
+          "orders": [
+            {
+              "id": "f2487a80-6628-4e09-ba3d-3e27bf61ba05",
+              "date": "2026-11-28",
+              "amount": "80.0",
+              "returnAmount": 8,
+              "pending": false,
+              "due": "72.0",
+              "paid": "72.0",
+              "unpaid": "0.0"
+            }
+          ],
+          "sales": "80.0",
+          "returns": 8,
+          "received": 72,
+          "refunded": 0,
+          "pendingReceipt": 0,
+          "unpaid": "0.0",
+          "over": "0.0",
+          "pendingOrders": 0,
+          "financialConflict": false,
+          "name": "丰禾生鲜配送",
+          "code": "C-7fb1eccd",
+          "customerName": "丰禾生鲜配送"
+        },
+        {
+          "customerId": "86625f96-ce44-4a61-91a6-c2a1702f8c96",
+          "orders": [
+            {
+              "id": "2ecce9a7-1fdd-4245-ab37-a79cc48aa084",
+              "date": "2026-11-28",
+              "amount": 76,
+              "returnAmount": 0,
+              "pending": false,
+              "due": 76,
+              "paid": "76.0",
+              "unpaid": "0.0"
+            },
+            {
+              "id": "9fff82d5-b158-4cc7-84f9-74256c69c42a",
+              "date": "2026-11-28",
+              "amount": "10.0",
+              "returnAmount": 0,
+              "pending": false,
+              "due": "10.0",
+              "paid": "10.0",
+              "unpaid": "0.0"
+            }
+          ],
+          "sales": "86.0",
+          "returns": 0,
+          "received": 100,
+          "refunded": 10,
+          "pendingReceipt": 0,
+          "unpaid": "0.0",
+          "over": "4.0",
+          "pendingOrders": 0,
+          "financialConflict": false,
+          "name": "惠民农贸档口",
+          "code": "C-86625f96",
+          "customerName": "惠民农贸档口"
+        },
+        {
+          "customerId": "ba926879-6dea-495d-89ef-0ab567144b31",
+          "orders": [
+            {
+              "id": "7e1e0a53-4c3c-4487-81c3-84429a8d9f33",
+              "date": "2026-11-28",
+              "amount": 8,
+              "returnAmount": 4,
+              "pending": false,
+              "due": 4,
+              "paid": 4,
+              "unpaid": 0
+            },
+            {
+              "id": "b6970568-ed69-47fe-8fd0-3fbee6582e03",
+              "date": "2026-11-28",
+              "amount": "18.0",
+              "returnAmount": 0,
+              "pending": false,
+              "due": "18.0",
+              "paid": 18,
+              "unpaid": "0.0"
+            }
+          ],
+          "sales": "26.0",
+          "returns": 4,
+          "received": 22,
+          "refunded": 0,
+          "pendingReceipt": 0,
+          "unpaid": "0.0",
+          "over": 0,
+          "pendingOrders": 0,
+          "financialConflict": false,
+          "name": "邻里社区团购",
+          "code": "C-ba926879",
+          "customerName": "邻里社区团购"
+        }
+      ],
+      "payrollStatus": 200,
+      "wages": "1453.20",
+      "retiredReadStatuses": {
+        "batch": 410,
+        "activity": 410,
+        "expense": 410,
+        "costs": 410
+      },
+      "plotCatalogStatus": 200,
+      "usersStatus": 403,
+      "traceStatus": 200,
+      "traceFields": [
+        "losses",
+        "harvests",
+        "lot",
+        "returns",
+        "deliveries"
+      ]
+    }
+  ],
+  "regressionTestsRun": false,
+  "writeScenariosRun": false
+}

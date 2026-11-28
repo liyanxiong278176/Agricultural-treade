@@ -1,0 +1,115 @@
+{
+  "simulation": true,
+  "database": "harvest_scenario_ui_20261127",
+  "months": {
+    "2026-08": {
+      "workDays": 11,
+      "harvestRecords": 110,
+      "workers": 8,
+      "harvestKg": "1705.5",
+      "harvestPiece": "227.5",
+      "payrollDue": "2415.83",
+      "payrollPaid": "2415.83",
+      "payrollUnpaid": "0",
+      "payrollOverpaid": "0",
+      "wagePayments": 10,
+      "deliveries": 25,
+      "netSales": "10234.70",
+      "recordedCost": "2997.83",
+      "reviewStatuses": {
+        "SIGNED": 76,
+        "RESIGN": 0,
+        "UNSIGNED": 12
+      }
+    },
+    "2026-09": {
+      "workDays": 11,
+      "harvestRecords": 110,
+      "workers": 8,
+      "harvestKg": "1865.0",
+      "harvestPiece": "230.5",
+      "payrollDue": "2538.08",
+      "payrollPaid": "2539.72",
+      "payrollUnpaid": "0",
+      "payrollOverpaid": "1.64",
+      "wagePayments": 9,
+      "deliveries": 25,
+      "netSales": "11150.00",
+      "recordedCost": "3166.08",
+      "reviewStatuses": {
+        "SIGNED": 75,
+        "RESIGN": 1,
+        "UNSIGNED": 12
+      }
+    },
+    "2026-10": {
+      "workDays": 11,
+      "harvestRecords": 110,
+      "workers": 8,
+      "harvestKg": "1755.0",
+      "harvestPiece": "223.0",
+      "payrollDue": "2452.73",
+      "payrollPaid": "1954.45",
+      "payrollUnpaid": "498.28",
+      "payrollOverpaid": "0",
+      "wagePayments": 7,
+      "deliveries": 24,
+      "netSales": "11056.00",
+      "recordedCost": "3126.73",
+      "reviewStatuses": {
+        "SIGNED": 76,
+        "RESIGN": 0,
+        "UNSIGNED": 12
+      }
+    }
+  },
+  "checks": [
+    "采摘录入时逐笔独立复算工资，三个月各核对 110 条",
+    "安全间隔未满时拒绝采摘",
+    "记录员不能登记工资付款",
+    "更正后补付 4.10 元；降调后多付 1.64 元并需要重签",
+    "账本保留已付清、部分付、未付及误删恢复的结果",
+    "跨单收款、超收不自动冲抵、确认抵扣及退款后应收 18 元、待处理多收 3 元",
+    "待定价订单、补定价后结清、待核对收款",
+    "退货完好入库、损坏不入库及待核对",
+    "已验证暂停及恢复送货、超库存拦截、误录单据作废",
+    "所有采收批次库存非负",
+    "逐批按采摘、送出、完好退回和损耗复算库存",
+    "逐月逐人复核应发、实发与欠付；按出库单和退货复核销售，人工成本与工资一致",
+    "出库批次能够追溯客户和送货单",
+    "全部原登录账号可登录且密码存储未变",
+    "按日汇总并核对模拟签字、未签及变更后重签状态"
+  ],
+  "pricingCases": {
+    "扣皮称重": 21,
+    "计件含半筐": 84,
+    "分段计件与计重": 81,
+    "总重自动分配": 81,
+    "计重 kg": 6,
+    "计重 jin": 27,
+    "计重 g": 30
+  },
+  "documentCounts": {
+    "plot": 4,
+    "batch": 6,
+    "activity": 25,
+    "lots": 132,
+    "delivery": 75,
+    "return": 3,
+    "loss": 12,
+    "customer": 7,
+    "receipt": 60,
+    "refund": 1,
+    "credit": 1,
+    "accounts": 7,
+    "expense": 31,
+    "costs": 6,
+    "issues": 39
+  },
+  "screenshotReferences": {
+    "traceLot": "f272ca1b-1bc6-455a-a0ab-90c46c381f0c@2026-08-05",
+    "traceDay": "2026-08-05",
+    "returnDay": "2026-10-16",
+    "pendingDelivery": "D-d5d4eb11"
+  }
+}

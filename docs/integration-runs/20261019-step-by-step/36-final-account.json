@@ -1,0 +1,39 @@
+[
+  {
+    "customerId": "6eda5f1d-c630-460f-82d5-175c03943470",
+    "orders": [
+      {
+        "id": "12b8a84c-3b12-4851-b6dd-57078a37cfaa",
+        "date": "2026-10-19",
+        "amount": 100,
+        "returnAmount": 10,
+        "pending": false,
+        "due": 90,
+        "paid": 90,
+        "unpaid": 0
+      },
+      {
+        "id": "21197542-1a25-4c06-9596-fef462123ffd",
+        "date": "2026-10-19",
+        "amount": 50,
+        "returnAmount": 0,
+        "pending": false,
+        "due": 50,
+        "paid": 0,
+        "unpaid": 50
+      }
+    ],
+    "sales": 150,
+    "returns": 10,
+    "received": 120,
+    "refunded": 10,
+    "pendingReceipt": 0,
+    "unpaid": 50,
+    "over": 20,
+    "pendingOrders": 0,
+    "financialConflict": false,
+    "name": "联调-430422生鲜配送",
+    "code": "C-6eda5f1d",
+    "customerName": "联调-430422生鲜配送"
+  }
+]

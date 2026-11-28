@@ -1,0 +1,176 @@
+{
+  "Target": "D:/Users/A2781/Desktop/1019更新（非官方）拟题审批表+任务书+开题报告——含参考样本和批注说明.doc",
+  "FileFormat": 0,
+  "Hyperlinks": 27,
+  "Bookmarks": 28,
+  "Comments": 0,
+  "Links": [
+    {
+      "Text": "[1]",
+      "Target": "task_ref_01",
+      "Title": "全国智慧农业行动计划（2024—2028年）",
+      "TargetExists": true
+    },
+    {
+      "Text": "[2]",
+      "Target": "task_ref_02",
+      "Title": "中国大田作物智慧种植目标、关键技术与区域模式",
+      "TargetExists": true
+    },
+    {
+      "Text": "[3]",
+      "Target": "task_ref_03",
+      "Title": "装备与信息协同促进现代智慧农业发展研究",
+      "TargetExists": true
+    },
+    {
+      "Text": "[4]",
+      "Target": "task_ref_04",
+      "Title": "基于区块链和星际文件系统的种植业农产品溯源模型",
+      "TargetExists": true
+    },
+    {
+      "Text": "[5]",
+      "Target": "task_ref_05",
+      "Title": "How to encourage farmers to digitize? A study on user typologies and motivations of farm management information systems",
+      "TargetExists": true
+    },
+    {
+      "Text": "[6]",
+      "Target": "task_ref_06",
+      "Title": "Adoption and perception of farm management information systems by future Swiss farm managers – An online study",
+      "TargetExists": true
+    },
+    {
+      "Text": "[7]",
+      "Target": "task_ref_07",
+      "Title": "Dairy Farm Management Information Systems",
+      "TargetExists": true
+    },
+    {
+      "Text": "[8]",
+      "Target": "task_ref_08",
+      "Title": "Integration of Farm Financial Accounting and Farm Management Information Systems for Better Sustainability Reporting",
+      "TargetExists": true
+    },
+    {
+      "Text": "[9]",
+      "Target": "task_ref_09",
+      "Title": "Web Mapping for Farm Management Information Systems: A Review and Australian Orchard Case Study",
+      "TargetExists": true
+    },
+    {
+      "Text": "[10]",
+      "Target": "task_ref_10",
+      "Title": "Spring Boot + Vue.js全栈开发从入门到实战（IntelliJ IDEA版·微课视频版）",
+      "TargetExists": true
+    },
+    {
+      "Text": "[11]",
+      "Target": "task_ref_11",
+      "Title": "粮食生产大数据平台研究进展与展望",
+      "TargetExists": true
+    },
+    {
+      "Text": "[12]",
+      "Target": "task_ref_12",
+      "Title": "信息与文献 参考文献著录规则 GB/T 7714—2015",
+      "TargetExists": true
+    },
+    {
+      "Text": "[1]",
+      "Target": "proposal_ref_01",
+      "Title": "全国智慧农业行动计划（2024—2028年）",
+      "TargetExists": true
+    },
+    {
+      "Text": "[2]",
+      "Target": "proposal_ref_02",
+      "Title": "中国大田作物智慧种植目标、关键技术与区域模式",
+      "TargetExists": true
+    },
+    {
+      "Text": "[3]",
+      "Target": "proposal_ref_03",
+      "Title": "装备与信息协同促进现代智慧农业发展研究",
+      "TargetExists": true
+    },
+    {
+      "Text": "[4]",
+      "Target": "proposal_ref_04",
+      "Title": "智慧农业科技创新引领农业新质生产力发展路径",
+      "TargetExists": true
+    },
+    {
+      "Text": "[5]",
+      "Target": "proposal_ref_05",
+      "Title": "粮食生产大数据平台研究进展与展望",
+      "TargetExists": true
+    },
+    {
+      "Text": "[6]",
+      "Target": "proposal_ref_06",
+      "Title": "基于区块链和星际文件系统的种植业农产品溯源模型",
+      "TargetExists": true
+    },
+    {
+      "Text": "[7]",
+      "Target": "proposal_ref_07",
+      "Title": "农业知识智能服务技术综述",
+      "TargetExists": true
+    },
+    {
+      "Text": "[8]",
+      "Target": "proposal_ref_08",
+      "Title": "Management Information Systems for Tree Fruit—1: A Review",
+      "TargetExists": true
+    },
+    {
+      "Text": "[9]",
+      "Target": "proposal_ref_09",
+      "Title": "How to encourage farmers to digitize? A study on user typologies and motivations of farm management information systems",
+      "TargetExists": true
+    },
+    {
+      "Text": "[10]",
+      "Target": "proposal_ref_10",
+      "Title": "Adoption and perception of farm management information systems by future Swiss farm managers – An online study",
+      "TargetExists": true
+    },
+    {
+      "Text": "[11]",
+      "Target": "proposal_ref_11",
+      "Title": "Dairy Farm Management Information Systems",
+      "TargetExists": true
+    },
+    {
+      "Text": "[12]",
+      "Target": "proposal_ref_12",
+      "Title": "Integration of Farm Financial Accounting and Farm Management Information Systems for Better Sustainability Reporting",
+      "TargetExists": true
+    },
+    {
+      "Text": "[13]",
+      "Target": "proposal_ref_13",
+      "Title": "Web Mapping for Farm Management Information Systems: A Review and Australian Orchard Case Study",
+      "TargetExists": true
+    },
+    {
+      "Text": "[14]",
+      "Target": "proposal_ref_14",
+      "Title": "Spring Boot + Vue.js全栈开发从入门到实战（IntelliJ IDEA版·微课视频版）",
+      "TargetExists": true
+    },
+    {
+      "Text": "[15]",
+      "Target": "proposal_ref_15",
+      "Title": "信息与文献 参考文献著录规则 GB/T 7714—2015",
+      "TargetExists": true
+    }
+  ],
+  "TextMatchesCompletedDocument": true,
+  "Pages": 14,
+  "ChangedPages": [],
+  "Backup": "D:\\agent_learning\\Agricultural treade\\docs\\thesis-materials-20261020\\writeback-20261020-171412\\原始模板备份.doc",
+  "FinalSha256": "a5e2c50051e727e90d05d9ba3f166d7e96b96e0706f7bc5c11cec88929a28bea"
+}

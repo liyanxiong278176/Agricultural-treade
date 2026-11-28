@@ -1,0 +1,12 @@
+{
+  "businessScreenshots": 77,
+  "interruptionScreenshots": 6,
+  "scopedUiJourney": "PASS",
+  "fullRegression": "NOT_RUN",
+  "browser": "Chrome",
+  "testFrontend": "http://127.0.0.1:4183",
+  "businessFrontend": "http://localhost:5173",
+  "testDatabase": "harvest_scenario_ui_20261110",
+  "testDatabasePort": 13317,
+  "time": "2026-11-10T11:08:27.451748+08:00"
+}

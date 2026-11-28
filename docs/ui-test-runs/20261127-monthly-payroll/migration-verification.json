@@ -1,0 +1,39 @@
+{
+  "database": "harvest_scenario_ui_20261127",
+  "sourceVersion": 9,
+  "newVersion": 11,
+  "before": {
+    "farm_user": "3",
+    "worker": "8",
+    "harvest_record": "330",
+    "farm_document": "223",
+    "payment": "26",
+    "settlement": "24",
+    "settlement_line": "318",
+    "daily_signature": "228"
+  },
+  "after": {
+    "farm_user": "3",
+    "worker": "8",
+    "harvest_record": "330",
+    "farm_document": "223",
+    "payment": "0",
+    "settlement": "24",
+    "settlement_line": "318",
+    "daily_signature": "228",
+    "paymentAudit": "0"
+  },
+  "dataIdentical": [
+    "farm_user",
+    "worker",
+    "harvest_record",
+    "record_group",
+    "record_plot",
+    "farm_document",
+    "settlement",
+    "settlement_line",
+    "daily_signature",
+    "daily_print_snapshot",
+    "price_rule"
+  ]
+}

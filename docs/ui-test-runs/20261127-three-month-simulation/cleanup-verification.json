@@ -1,0 +1,239 @@
+{
+  "cleaned": [
+    {
+      "database": "harvest_qa_20261017",
+      "port": 13316,
+      "accounts": 7,
+      "accountsUnchanged": true,
+      "rowsRemoved": 750,
+      "time": "2026-11-27T09:54:16.614327+08:00"
+    },
+    {
+      "database": "harvest_reference_qa",
+      "port": 13316,
+      "accounts": 5,
+      "accountsUnchanged": true,
+      "rowsRemoved": 637,
+      "time": "2026-11-27T09:54:17.234105+08:00"
+    },
+    {
+      "database": "harvest_test",
+      "port": 13316,
+      "accounts": 3,
+      "accountsUnchanged": true,
+      "rowsRemoved": 16,
+      "time": "2026-11-27T09:54:17.902322+08:00"
+    },
+    {
+      "database": "harvest_scenario_ui_20261127",
+      "port": 13317,
+      "accounts": 3,
+      "accountsUnchanged": true,
+      "rowsRemoved": 265,
+      "time": "2026-11-27T09:49:41.974079+08:00"
+    },
+    {
+      "database": "harvest_manual_test",
+      "port": 13318,
+      "accounts": 3,
+      "accountsUnchanged": true,
+      "rowsRemoved": 261,
+      "time": "2026-11-27T09:53:55.652301+08:00"
+    }
+  ],
+  "otherIsolatedSchemasRechecked": [
+    {
+      "database": "harvest_migration_test",
+      "port": 13317,
+      "accounts": 0,
+      "businessRows": 0
+    },
+    {
+      "database": "harvest_regression",
+      "port": 13317,
+      "accounts": 4,
+      "businessRows": 0
+    },
+    {
+      "database": "harvest_scenario_20261018_214053_ddd51e",
+      "port": 13317,
+      "accounts": 3,
+      "businessRows": 0
+    },
+    {
+      "database": "harvest_scenario_20261018_215316_c96777",
+      "port": 13317,
+      "accounts": 3,
+      "businessRows": 0
+    },
+    {
+      "database": "harvest_scenario_20261018_220043_4c8402",
+      "port": 13317,
+      "accounts": 3,
+      "businessRows": 0
+    },
+    {
+      "database": "harvest_scenario_20261018_220728_ce9135",
+      "port": 13317,
+      "accounts": 3,
+      "businessRows": 0
+    },
+    {
+      "database": "harvest_scenario_20261019_113545_c6389e",
+      "port": 13317,
+      "accounts": 3,
+      "businessRows": 0
+    },
+    {
+      "database": "harvest_scenario_20261020_110618_100a3b",
+      "port": 13317,
+      "accounts": 3,
+      "businessRows": 0
+    },
+    {
+      "database": "harvest_scenario_20261021_145948_233abf",
+      "port": 13317,
+      "accounts": 3,
+      "businessRows": 0
+    },
+    {
+      "database": "harvest_scenario_20261021_151104_d13a32",
+      "port": 13317,
+      "accounts": 3,
+      "businessRows": 0
+    },
+    {
+      "database": "harvest_scenario_20261028_150329_0500da",
+      "port": 13317,
+      "accounts": 3,
+      "businessRows": 0
+    },
+    {
+      "database": "harvest_scenario_20261028_151058_8a6949",
+      "port": 13317,
+      "accounts": 3,
+      "businessRows": 0
+    },
+    {
+      "database": "harvest_scenario_20261028_152450_6255e2",
+      "port": 13317,
+      "accounts": 3,
+      "businessRows": 0
+    },
+    {
+      "database": "harvest_scenario_20261028_153813_158423",
+      "port": 13317,
+      "accounts": 3,
+      "businessRows": 0
+    },
+    {
+      "database": "harvest_scenario_20261028_155417_51a338",
+      "port": 13317,
+      "accounts": 3,
+      "businessRows": 0
+    },
+    {
+      "database": "harvest_scenario_20261031_095750_d964d6",
+      "port": 13317,
+      "accounts": 3,
+      "businessRows": 0
+    },
+    {
+      "database": "harvest_scenario_20261031_101837_42d620",
+      "port": 13317,
+      "accounts": 3,
+      "businessRows": 0
+    },
+    {
+      "database": "harvest_scenario_20261031_105414_cc23d3",
+      "port": 13317,
+      "accounts": 3,
+      "businessRows": 0
+    },
+    {
+      "database": "harvest_scenario_20261031_110702_3ac6e9",
+      "port": 13317,
+      "accounts": 3,
+      "businessRows": 0
+    },
+    {
+      "database": "harvest_scenario_20261031_111820_10cee9",
+      "port": 13317,
+      "accounts": 3,
+      "businessRows": 0
+    },
+    {
+      "database": "harvest_scenario_20261031_154020_bc0897",
+      "port": 13317,
+      "accounts": 3,
+      "businessRows": 0
+    },
+    {
+      "database": "harvest_scenario_20261031_155621_6b7e43",
+      "port": 13317,
+      "accounts": 3,
+      "businessRows": 0
+    },
+    {
+      "database": "harvest_scenario_20261101_140242_4b29e6",
+      "port": 13317,
+      "accounts": 3,
+      "businessRows": 0
+    },
+    {
+      "database": "harvest_scenario_20261101_164537_8b3b19",
+      "port": 13317,
+      "accounts": 3,
+      "businessRows": 0
+    },
+    {
+      "database": "harvest_scenario_20261101_170037_9060b5",
+      "port": 13317,
+      "accounts": 3,
+      "businessRows": 0
+    },
+    {
+      "database": "harvest_scenario_20261126_154801_f63365",
+      "port": 13317,
+      "accounts": 3,
+      "businessRows": 0
+    },
+    {
+      "database": "harvest_scenario_20261126_222522_7db764",
+      "port": 13317,
+      "accounts": 3,
+      "businessRows": 0
+    },
+    {
+      "database": "harvest_scenario_20261126_224125_48e997",
+      "port": 13317,
+      "accounts": 3,
+      "businessRows": 0
+    },
+    {
+      "database": "harvest_scenario_ui_20261110",
+      "port": 13317,
+      "accounts": 3,
+      "businessRows": 0
+    },
+    {
+      "database": "harvest_test",
+      "port": 13317,
+      "accounts": 3,
+      "businessRows": 0
+    }
+  ],
+  "demoDatabaseReadOnly": {
+    "accounts": 3,
+    "workers": 0,
+    "harvestRecords": 0,
+    "payrollPayments": 0,
+    "businessDocuments": 0
+  },
+  "scenarioDatabase": "harvest_scenario_ui_20261127",
+  "scenarioMonthlyHarvest": {
+    "2026-10": 110,
+    "2026-09": 110,
+    "2026-08": 110
+  }
+}

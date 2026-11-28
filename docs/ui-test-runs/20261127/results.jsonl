@@ -1,0 +1,13 @@
+{"phase":"setup","status":"PASS","time":"2026-11-27T01:42:45.455Z"}
+{"phase":"harvest","status":"PASS","time":"2026-11-27T01:43:10.508Z"}
+{"phase":"business","status":"PASS","time":"2026-11-27T01:43:19.171Z"}
+{"phase":"finances","status":"PASS","time":"2026-11-27T01:43:26.246Z"}
+{"phase":"changes","status":"PASS","time":"2026-11-27T01:43:33.411Z"}
+{"phase":"mapSafety","status":"PASS","time":"2026-11-27T01:43:39.491Z"}
+{"phase":"offlineCollaboration","status":"PASS","time":"2026-11-27T01:43:49.141Z"}
+{"phase":"reviewAndLifecycle","status":"PASS","time":"2026-11-27T01:43:55.099Z"}
+{"phase":"importValidation","status":"PASS","time":"2026-11-27T01:43:59.094Z"}
+{"phase":"businessBranches","status":"FAIL","error":"Error: expect(locator).toContainText(expected) failed\n\nLocator: getByRole('row').filter({ hasText: 'D-9ece1e1d' })\nExpected substring: \"16.00\"\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n  - Expect \"toContainText\" getByRole('row').filter({ hasText: 'D-9ece1e1d' }) with timeout 5000ms\n  - waiting for getByRole('row').filter({ hasText: 'D-9ece1e1d' })\n\n    at captureRawStack (D:\\agent_learning\\Agricultural treade\\frontend\\node_modules\\playwright-core\\lib\\coreBundle.js:9282:17)\n    at callMatcherAsStep (D:\\agent_learning\\Agricultural treade\\frontend\\node_modules\\playwright\\lib\\matchers\\expect.js:13316:57)\n    at Object.toContainText (D:\\agent_learning\\Agricultural treade\\frontend\\node_modules\\playwright\\lib\\matchers\\expect.js:13308:23)\n    at Object.businessBranches (D:\\agent_learning\\Agricultural treade\\.local\\ui-walkthrough-20261127\\run.cjs:247:67)\n    at async D:\\agent_learning\\Agricultural treade\\.local\\ui-walkthrough-20261127\\run.cjs:285:6","time":"2026-11-27T01:44:50.988Z"}
+{"phase":"businessBranchesResume","status":"PASS","time":"2026-11-27T01:45:26.481Z"}
+{"phase":"wageSupplement","status":"PASS","time":"2026-11-27T01:45:31.667Z"}
+{"phase":"finalViews","status":"FAIL","error":"locator.click: Timeout 12000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('.tabs').getByRole('button', { name: '账号', exact: true })\u001b[22m\n\n    at Object.finalViews (D:\\agent_learning\\Agricultural treade\\.local\\ui-walkthrough-20261127\\run.cjs:288:40)\n    at async D:\\agent_learning\\Agricultural treade\\.local\\ui-walkthrough-20261127\\run.cjs:301:6","time":"2026-11-27T01:46:43.496Z"}

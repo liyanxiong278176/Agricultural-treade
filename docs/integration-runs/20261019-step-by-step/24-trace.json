@@ -1,0 +1,122 @@
+{
+  "losses": [],
+  "activities": [
+    {
+      "batchId": "1ca7dae8-2ec2-43a3-8aa4-fc0139ece05e",
+      "date": "2026-10-19",
+      "type": "灌溉",
+      "description": "联调模拟滴灌，实际耗水费用记录一次",
+      "operator": "模拟管理员老陈",
+      "cost": 30,
+      "drugs": [
+        {
+          "name": "",
+          "quantity": "",
+          "unit": "克",
+          "days": "7"
+        }
+      ],
+      "id": "48c207bb-3411-4ac2-b5c1-8d3bb130ddff",
+      "version": 1,
+      "actorId": "caf7bf8e-7854-4701-9255-d1ac2a0b454e",
+      "updatedAt": "2026-10-19T11:28:28"
+    }
+  ],
+  "batch": {
+    "name": "联调-430422番茄",
+    "plotId": "4abfd8ea-7431-4f42-89e0-f592f5f2261d",
+    "productId": "fef3477b-7dac-49ec-93e5-9026a158568b",
+    "start": "2026-10-19",
+    "end": "",
+    "noSpray": true,
+    "area": 120,
+    "note": "前后端逐步联调模拟数据，保留供观察",
+    "code": "B-1ca7dae8",
+    "id": "1ca7dae8-2ec2-43a3-8aa4-fc0139ece05e",
+    "version": 1,
+    "actorId": "caf7bf8e-7854-4701-9255-d1ac2a0b454e",
+    "updatedAt": "2026-10-19T11:27:17"
+  },
+  "returns": [
+    {
+      "deliveryId": "12b8a84c-3b12-4851-b6dd-57078a37cfaa",
+      "date": "2026-10-19",
+      "reason": "模拟客户退回2公斤，现场核实完好",
+      "amount": 10,
+      "lines": [
+        {
+          "lineId": "cf752986-cb3b-4d65-8327-87b7a2087217",
+          "quantity": 2,
+          "disposition": "GOOD",
+          "lotId": "1ca7dae8-2ec2-43a3-8aa4-fc0139ece05e@2026-10-19",
+          "stockUnit": "kg"
+        }
+      ],
+      "customerId": "6eda5f1d-c630-460f-82d5-175c03943470",
+      "id": "cea3dd58-511f-4c74-b704-a8e4289a732e",
+      "version": 1,
+      "actorId": "caf7bf8e-7854-4701-9255-d1ac2a0b454e",
+      "updatedAt": "2026-10-19T11:31:34"
+    }
+  ],
+  "deliveries": [
+    {
+      "customerId": "6eda5f1d-c630-460f-82d5-175c03943470",
+      "date": "2026-10-19",
+      "lines": [
+        {
+          "lineId": "cf752986-cb3b-4d65-8327-87b7a2087217",
+          "lotId": "1ca7dae8-2ec2-43a3-8aa4-fc0139ece05e@2026-10-19",
+          "stockUnit": "kg",
+          "stockQty": 20,
+          "saleUnit": "kg",
+          "saleQty": 20,
+          "price": 5,
+          "amount": 100
+        }
+      ],
+      "allocations": [],
+      "code": "D-12b8a84c",
+      "id": "12b8a84c-3b12-4851-b6dd-57078a37cfaa",
+      "version": 1,
+      "actorId": "caf7bf8e-7854-4701-9255-d1ac2a0b454e",
+      "updatedAt": "2026-10-19T11:29:48"
+    },
+    {
+      "customerId": "6eda5f1d-c630-460f-82d5-175c03943470",
+      "date": "2026-10-19",
+      "lines": [
+        {
+          "lineId": "0c290179-e9ef-4c91-9014-33a20dccd725",
+          "lotId": "1ca7dae8-2ec2-43a3-8aa4-fc0139ece05e@2026-10-19",
+          "stockUnit": "kg",
+          "stockQty": 10,
+          "saleUnit": "kg",
+          "saleQty": 10,
+          "price": 5,
+          "amount": 50
+        }
+      ],
+      "allocations": [],
+      "code": "D-21197542",
+      "id": "21197542-1a25-4c06-9596-fef462123ffd",
+      "version": 1,
+      "actorId": "caf7bf8e-7854-4701-9255-d1ac2a0b454e",
+      "updatedAt": "2026-10-19T11:30:39"
+    }
+  ],
+  "lot": {
+    "id": "1ca7dae8-2ec2-43a3-8aa4-fc0139ece05e@2026-10-19",
+    "batchId": "1ca7dae8-2ec2-43a3-8aa4-fc0139ece05e",
+    "batchName": "联调-430422番茄",
+    "plotId": "4abfd8ea-7431-4f42-89e0-f592f5f2261d",
+    "productId": "fef3477b-7dac-49ec-93e5-9026a158568b",
+    "date": "2026-10-19",
+    "kg": 72,
+    "piece": 0,
+    "harvestKg": 100,
+    "harvestPiece": 0,
+    "shortage": false,
+    "paused": false
+  }
+}

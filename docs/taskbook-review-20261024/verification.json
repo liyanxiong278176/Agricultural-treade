@@ -1,0 +1,19 @@
+{
+  "target": "D:\\Users\\A2781\\Desktop\\李焱雄+任务书.docx",
+  "backup": "D:\\agent_learning\\Agricultural treade\\docs\\taskbook-review-20261024\\李焱雄+任务书-修改前.docx",
+  "chinese_characters": 2623,
+  "references": 12,
+  "foreign_papers": 5,
+  "citation_links": 12,
+  "first_citation_order_correct": true,
+  "all_targets_exist": true,
+  "changed_table_rows_0based": [
+    4
+  ],
+  "changed_package_parts": [
+    "word/document.xml"
+  ],
+  "schedule_and_identity_and_reference_list_unchanged": true,
+  "before_sha256": "c19ae9296a0d24d2e4f94523a814944a316fb19bc2aaf27ee98e592d5297eed7",
+  "after_sha256": "1ee07d6388fca3529d328913a9b85be9216bb8a36bfe746ef1a4e4f592eeb1b5"
+}

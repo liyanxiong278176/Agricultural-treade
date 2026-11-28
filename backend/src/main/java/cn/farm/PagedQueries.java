@@ -34,8 +34,11 @@ public class PagedQueries {
     void equal(StringBuilder w,List<Object> a,Map<String,String> p,String key,String column){String value=p.getOrDefault(key,"");if(!value.isBlank()&&!value.equals("*")){w.append(" AND ").append(column).append("=?");a.add(value);}}
 
     @GetMapping("/catalog/{kind}") public Object catalog(@PathVariable String kind,@RequestParam Map<String,String> p,HttpServletRequest req){
-        Actor actor=auth.actor(req);if(!actor.admin()&&!Set.of("baskets","grossWeights").contains(kind))throw new Problem(403,"只有老板可以查询该资料列表");
-        String table=switch(kind){case "workers"->"worker";case "categories"->"category";case "products"->"product";case "groups"->"farm_group";case "plots"->"farm_plot";case "baskets"->"basket_type";case "grossWeights"->"gross_weight";case "users"->"farm_user";default->throw new Problem(404,"未知资料类型");};
+        return catalog(kind,p,auth.actor(req));
+    }
+    Map<String,Object> catalog(String kind,Map<String,String> p,Actor actor){
+        if(!actor.admin()&&!Set.of("baskets","plots").contains(kind))throw new Problem(403,"只有老板可以查询该资料列表");
+        String table=switch(kind){case "workers"->"worker";case "categories"->"category";case "products"->"product";case "groups"->"farm_group";case "plots"->"farm_plot";case "baskets"->"basket_type";case "users"->"farm_user";default->throw new Problem(404,"未知资料类型");};
         var w=new StringBuilder(" WHERE 1=1");var a=new ArrayList<Object>();
         keyword(w,a,p,kind.equals("users")?new String[]{"username","display_name"}:kind.equals("workers")?new String[]{"code","name","phone"}:new String[]{"name"});
         if(Set.of("true","false").contains(p.getOrDefault("active",""))){w.append(" AND active=?");a.add(Boolean.parseBoolean(p.get("active")));}
@@ -44,7 +47,10 @@ public class PagedQueries {
         return sql("FROM "+table,w.toString(),fields+"|"+(kind.equals("workers")?"code":kind.equals("users")?"username":"name")+",id",a,p);
     }
     @GetMapping("/records") public Object records(@RequestParam Map<String,String> p,HttpServletRequest req){
-        auth.actor(req);YearMonth month=YearMonth.parse(required(p,"month"));var a=new ArrayList<Object>(List.of(month.atDay(1),month.plusMonths(1).atDay(1)));
+        auth.actor(req);return records(p);
+    }
+    Map<String,Object> records(Map<String,String> p){
+        YearMonth month=YearMonth.parse(required(p,"month"));var a=new ArrayList<Object>(List.of(month.atDay(1),month.plusMonths(1).atDay(1)));
         var w=new StringBuilder(" WHERE r.work_date>=? AND r.work_date<?");
         if(!p.getOrDefault("deleted","false").equals("true"))w.append(" AND r.deleted=FALSE");
         keyword(w,a,p,"w.name","w.code","pr.name");equal(w,a,p,"period","r.period");equal(w,a,p,"productId","r.product_id");equal(w,a,p,"workerId","r.worker_id");
@@ -54,14 +60,17 @@ public class PagedQueries {
         @SuppressWarnings("unchecked") var rows=(List<Map<String,Object>>)result.get("items");result.put("items",rows.stream().map(r->ledger.enrich(ledger.record(str(r,"id")))).toList());return result;
     }
     @GetMapping("/payroll") public Object wages(@RequestParam Map<String,String> p,HttpServletRequest req){
-        auth.admin(req);var full=payroll.preview(required(p,"month"));
-        @SuppressWarnings("unchecked") var workers=(List<Map<String,Object>>)full.get("workers");
-        var filtered=workers.stream().filter(w->matches(List.of(w.get("code"),w.get("name")),term(p))).filter(w->{int sign=((BigDecimal)w.get("unpaid")).signum();return switch(p.getOrDefault("status","")){case "UNPAID"->sign>0;case "PAID"->sign==0;case "OVERPAID"->sign<0;default->true;};}).toList();
-        var result=new LinkedHashMap<>(slice(filtered,p));BigDecimal confirmed=BigDecimal.ZERO,unpaid=BigDecimal.ZERO;
-        for(var row:filtered){confirmed=confirmed.add((BigDecimal)row.get("confirmed"));unpaid=unpaid.add((BigDecimal)row.get("unpaid"));}result.put("summary",Map.of("confirmed",confirmed,"unpaid",unpaid));return result;
+        auth.actor(req);return wages(p);
+    }
+    Map<String,Object> wages(Map<String,String> p){
+        String q=term(p);
+        var filtered=payroll.rows(required(p,"month")).stream().filter(w->matches(List.of(w.code(),w.name()),q)).toList();
+        var result=new LinkedHashMap<>(slice(filtered,p));result.put("summary",Map.of("earned",Payroll.total(filtered)));return result;
     }
     @GetMapping("/daily") public Object day(@RequestParam Map<String,String> p,HttpServletRequest req){
-        Actor actor=auth.actor(req);
+        return day(p,auth.actor(req));
+    }
+    Map<String,Object> day(Map<String,String> p,Actor actor){
         @SuppressWarnings("unchecked") var full=(Map<String,Object>)daily.day(LocalDate.parse(required(p,"date")),actor);
         @SuppressWarnings("unchecked") var workers=(List<Map<String,Object>>)full.get("workers");
         var filtered=workers.stream().filter(w->matches(List.of(w.get("code"),w.get("name")),term(p))).filter(w->p.getOrDefault("status","ALL").equals("ALL")||p.get("status").equals(w.get("status"))).filter(w->{
@@ -71,8 +80,11 @@ public class PagedQueries {
         }).toList();return slice(filtered,p);
     }
     @GetMapping("/plot-costs") public Object costs(@RequestParam Map<String,String> p,HttpServletRequest req){
-        auth.actor(req);var totals=new TreeMap<String,Map<String,Object>>();
-        for(var r:ledger.list(auth.actor(req),required(p,"month"))){if(flag(r.get("deleted")))continue;if(r.containsKey("pricing_error"))throw new Problem(409,"存在计价异常，请先核对规则与数量");
+        return slice(costRows(p,auth.actor(req)),p);
+    }
+    List<Map<String,Object>> costRows(Map<String,String> p,Actor actor){
+        var totals=new TreeMap<String,Map<String,Object>>();
+        for(var r:ledger.list(actor,required(p,"month"))){if(flag(r.get("deleted")))continue;if(r.containsKey("pricing_error"))throw new Problem(409,"存在计价异常，请先核对规则与数量");
             Rule rule=(Rule)r.get("rule");@SuppressWarnings("unchecked") var costs=(List<Map<String,Object>>)r.get("costs");
             if(costs==null||costs.isEmpty())costs=List.of(Map.of("plot_id","","plot_name","未指定地块","inputs_json",r.get("inputs_json"),"amount",((Quote)r.get("quote")).amount()));
             for(var c:costs){String key=str(c,"plot_id")+":"+str(r,"product_id");var row=totals.computeIfAbsent(key,k->{var v=new LinkedHashMap<String,Object>();v.put("plotId",c.get("plot_id"));v.put("plot",c.get("plot_name"));v.put("productId",r.get("product_id"));v.put("product",r.get("product_name"));v.put("kg",BigDecimal.ZERO);v.put("pieces",BigDecimal.ZERO);v.put("amount",BigDecimal.ZERO);v.put("weightOnly",true);v.put("pieceOnly",true);return v;});
@@ -84,16 +96,19 @@ public class PagedQueries {
                 row.put("kg",kg);row.put("pieces",pieces);
             }
         }
-        return slice(totals.values().stream().filter(r->matches(List.of(r.get("plot"),r.get("product")),term(p))).filter(r->p.getOrDefault("plotId","*").equals("*")||p.get("plotId").equals(r.get("plotId"))).filter(r->p.getOrDefault("productId","").isEmpty()||p.get("productId").equals(r.get("productId"))).toList(),p);
+        return totals.values().stream().filter(r->matches(List.of(r.get("plot"),r.get("product")),term(p))).filter(r->p.getOrDefault("plotId","*").equals("*")||p.get("plotId").equals(r.get("plotId"))).filter(r->p.getOrDefault("productId","").isEmpty()||p.get("productId").equals(r.get("productId"))).toList();
     }
-    @GetMapping({"/audit","/payments","/settlements","/history","/settlement-lines","/prints"}) public Object history(@RequestParam Map<String,String> p,HttpServletRequest req){
-        Actor actor=auth.actor(req);String kind=req.getRequestURI().substring(req.getRequestURI().lastIndexOf('/')+1);
+    @GetMapping({"/audit","/payments","/settlements","/history","/settlement-lines","/prints","/payroll-reports"}) public Object history(@RequestParam Map<String,String> p,HttpServletRequest req){
+        String uri=req.getRequestURI();return history(uri.substring(uri.lastIndexOf('/')+1),p,auth.actor(req));
+    }
+    Map<String,Object> history(String kind,Map<String,String> p,Actor actor){
         var w=new StringBuilder(" WHERE 1=1");var a=new ArrayList<Object>();String from,fields,order;
         switch(kind){
             case "audit","history"->{if(kind.equals("audit")&&!actor.admin())throw new Problem(403,"只有老板可以查看全量操作日志");from="FROM audit_log l JOIN farm_user u ON u.id=l.actor_id";fields="l.*,u.display_name AS actor_name";order="l.created_at DESC,l.id DESC";if(kind.equals("history")){if(!p.containsKey("recordId"))throw new Problem(400,"缺少记录编号");ledger.record(p.get("recordId"));equal(w,a,p,"recordId","l.entity_id");}keyword(w,a,p,"u.display_name","l.action","l.reason");equal(w,a,p,"action","l.action");}
-            case "payments"->{if(!actor.admin())throw new Problem(403,"只有老板可以查看付款");from="FROM payment l JOIN worker u ON u.id=l.worker_id";fields="l.*,u.name AS worker_name";order="l.created_at DESC,l.id DESC";equal(w,a,p,"month","l.month_key");equal(w,a,p,"workerId","l.worker_id");equal(w,a,p,"method","l.method");keyword(w,a,p,"u.name","u.code","l.note","l.method");}
-            case "settlements"->{if(!actor.admin())throw new Problem(403,"只有老板可以查看账目快照");from="FROM settlement l";fields="l.*";order="l.created_at DESC,l.id DESC";equal(w,a,p,"month","l.month_key");keyword(w,a,p,"l.id","l.kind");}
-            case "settlement-lines"->{if(!actor.admin())throw new Problem(403,"只有老板可以查看账目快照");if(!p.containsKey("settlementId"))throw new Problem(400,"缺少快照编号");from="FROM settlement_line l JOIN worker u ON u.id=l.worker_id";fields="l.*,u.name AS worker_name";order="u.code,l.record_id,l.id";equal(w,a,p,"settlementId","l.settlement_id");keyword(w,a,p,"u.name","u.code");}
+            case "payments"->throw new Problem(410,"工资付款记录已停用");
+            case "payroll-reports"->{Payroll.month(required(p,"month"));from="FROM payroll_report l JOIN farm_user u ON u.id=l.created_by";fields="l.id,l.month_key,l.version,l.created_at,u.display_name AS creator_name";order="l.version DESC";equal(w,a,p,"month","l.month_key");}
+            case "settlements"->{from="FROM settlement l";fields="l.*";order="l.created_at DESC,l.id DESC";equal(w,a,p,"month","l.month_key");keyword(w,a,p,"l.id","l.kind");}
+            case "settlement-lines"->{if(!p.containsKey("settlementId"))throw new Problem(400,"缺少快照编号");from="FROM settlement_line l JOIN worker u ON u.id=l.worker_id";fields="l.*,u.name AS worker_name";order="u.code,l.record_id,l.id";equal(w,a,p,"settlementId","l.settlement_id");keyword(w,a,p,"u.name","u.code");}
             default->{from="FROM daily_print_snapshot l JOIN farm_user u ON u.id=l.created_by";fields="l.*,u.display_name AS creator_name";order="l.created_at DESC,l.id DESC";equal(w,a,p,"date","l.work_date");keyword(w,a,p,"u.display_name","l.id");}
         }
         for(String key:List.of("from","to"))if(!p.getOrDefault(key,"").isBlank()){w.append(" AND l.created_at").append(key.equals("from")?">=":"<").append("?");a.add(key.equals("from")?LocalDate.parse(p.get(key)).atStartOfDay():LocalDate.parse(p.get(key)).plusDays(1).atStartOfDay());}

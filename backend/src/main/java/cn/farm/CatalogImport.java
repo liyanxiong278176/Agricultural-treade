@@ -14,7 +14,7 @@ public class CatalogImport {
     final Store db;final Catalog catalog;
     public CatalogImport(Store db,Catalog catalog){this.db=db;this.catalog=catalog;}
     static final Map<String,String> TABLES=Map.of("workers","worker","groups","farm_group","categories","category","products","product","plots","farm_plot","baskets","basket_type");
-    static final List<String> HEAD=List.of("资料编号（请保留）","工号","名称","电话","班组","产品类别","单筐皮重（公斤）","启用（是/否）");
+    static final List<String> HEAD=List.of("资料编号（请保留）","工号","名称","电话","班组","产品类别","单筐重（公斤）","启用（是/否）");
     String table(String kind){if(!TABLES.containsKey(kind))throw new Problem(400,"不支持的导入类型");return TABLES.get(kind);}
     public byte[] template(String kind)throws IOException{
         String table=table(kind);
@@ -85,6 +85,7 @@ public class CatalogImport {
                 }else if(!kind.equals("workers")&&db.exists("SELECT id FROM "+table+" WHERE name=?",name))throw new Problem(400,"名称已存在，请下载已有资料表保留编号后修改");
                 String entity=before==null?UUID.nameUUIDFromBytes((batch+":"+row.get("row")).getBytes(java.nio.charset.StandardCharsets.UTF_8)).toString():supplied;
                 var body=new LinkedHashMap<String,Object>();body.put("id",entity);body.put("name",name);
+                if(kind.equals("plots")&&before!=null)body.put("revision",before.get("revision"));
                 String active=row.get(HEAD.get(7));if(!active.isBlank()&&!Set.of("是","否").contains(active))throw new Problem(400,"启用请填写是或否");body.put("active",active.isBlank()?before==null||flag(before.get("active")):active.equals("是"));
                 var related=new ArrayList<String>();
                 if(kind.equals("workers")){body.put("code",code);body.put("phone",row.get(HEAD.get(3)));body.put("groupId",relation("groups",row.get(HEAD.get(4)),batch,actor,related));}

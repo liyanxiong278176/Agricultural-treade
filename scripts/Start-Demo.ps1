@@ -28,20 +28,7 @@ if($Build -or !(Test-Path -LiteralPath "$taskRoot\frontend\dist\index.html")){
   Push-Location "$taskRoot\frontend"
   try{if(!(Test-Path -LiteralPath node_modules)){& npm.cmd ci --no-audit --no-fund;if($LASTEXITCODE -ne 0){throw 'npm ci failed'}};& npm.cmd run build;if($LASTEXITCODE -ne 0){throw 'Frontend build failed'}}finally{Pop-Location}
 }
-if(!(Test-Port 13316)){
-  $taskData=Join-Path $taskLocal 'mysql-data'
-  if(!(Test-Path -LiteralPath "$taskData\mysql")){
-    New-Item -ItemType Directory -Path $taskData -Force | Out-Null
-    & "$MysqlBin\mysqld.exe" --no-defaults "--basedir=$(Split-Path -Parent $MysqlBin)" "--datadir=$taskData" --initialize-insecure --console
-    if($LASTEXITCODE -ne 0){throw 'Workspace MySQL initialization failed'}
-  }
-  $taskArgs=@('--no-defaults',"--basedir=`"$(Split-Path -Parent $MysqlBin)`"","--datadir=`"$taskData`"",'--port=13316','--bind-address=127.0.0.1','--mysqlx=OFF','--console')
-  $taskProcess=Start-Process -FilePath "$MysqlBin\mysqld.exe" -ArgumentList $taskArgs -WindowStyle Hidden -RedirectStandardOutput "$taskLocal\mysql.out.log" -RedirectStandardError "$taskLocal\mysql.err.log" -PassThru
-  $taskProcess.Id | Set-Content -LiteralPath "$taskLocal\mysql.pid"
-  Wait-Port 13316
-  $taskOwner=(Get-NetTCPConnection -LocalPort 13316 -State Listen | Select-Object -First 1).OwningProcess
-  $taskOwner | Set-Content -LiteralPath "$taskLocal\mysql.pid"
-}else{Assert-WorkspacePort 13316}
+if(!$env:DB_URL -and !(Test-Port 3306)){throw 'Local MySQL port 3306 is unavailable. Start your MySQL service first.'}
 if(!(Test-Port 8080)){
   $taskProcess=Start-Process -FilePath "$JavaHome\bin\java.exe" -ArgumentList '-jar',"`"$taskRoot\backend\target\harvest-ledger-1.0.0.jar`"" -WorkingDirectory $taskRoot -WindowStyle Hidden -RedirectStandardOutput "$taskLocal\backend.out.log" -RedirectStandardError "$taskLocal\backend.err.log" -PassThru
   $taskProcess.Id | Set-Content -LiteralPath "$taskLocal\backend.pid"
@@ -58,5 +45,5 @@ if(!(Test-Port 4173)){
 $taskScheme=if($Https){'https'}else{'http'}
 Write-Host "Ready: ${taskScheme}://localhost:4173"
 Write-Host 'Demo accounts: admin / recorder / recorder2; password: Farm@2026'
-Write-Host 'Database: workspace .local/mysql-data, loopback port 13316 (not your existing MySQL service).'
+Write-Host 'Database: local MySQL 127.0.0.1:3306/harvest (DB_URL/DB_USER/DB_PASSWORD can override defaults).'
 Write-Host 'Android offline reopening requires the HTTPS setup documented in README.md.'

@@ -28,14 +28,46 @@ export function activeRule(product:string,date:string):Rule|null {
   const rows=boot.value?.rules.filter(r=>r.product_id===product&&r.effective_date<=date&&(!r.end_date||r.end_date>=date)).sort((a,b)=>b.revision-a.revision)||[]
   return rows[0]?JSON.parse(rows[0].rule_json):null
 }
-export async function api<T=any>(path:string,options:RequestInit={}):Promise<T>{
+export async function apiResponse(path:string,options:RequestInit={}):Promise<Response>{
   const response=await fetch('/api'+path,{...options,headers:{'Content-Type':'application/json',...(session.value?{Authorization:'Bearer '+session.value.token}:{}),...options.headers},signal:options.signal??AbortSignal.timeout(12000)})
   reachable.value=true
   if(!response.ok){const error=await response.json().catch(()=>({message:'请求失败'}));if(response.status===401&&session.value)syncError.value='登录已过期，请重新登录；待同步记录仍保留';throw new HttpError(response.status,error.message||'请求失败')}
-  return response.json()
+  return response
+}
+export async function api<T=any>(path:string,options:RequestInit={}):Promise<T>{
+  return (await apiResponse(path,options)).json()
 }
 export async function loadQueue(){const uid=session.value?.user.id;const items=uid?await db.queue.where('userId').equals(uid).filter(q=>q.state!=='sending').sortBy('createdAt'):[];if(session.value?.user.id===uid)queue.value=items}
+function mergeRetiredAllocations(record:any){
+  if(!Array.isArray(record?.allocations))return
+  const groups=new Map<string,any>()
+  const sum=(a:unknown,b:unknown)=>{
+    const scaled=(value:unknown)=>{const [whole,fraction='']=String(value??0).split('.');return BigInt(whole||0)*1000000n+BigInt(fraction.padEnd(6,'0').slice(0,6))}
+    const value=scaled(a)+scaled(b);return `${value/1000000n}.${String(value%1000000n).padStart(6,'0')}`
+  }
+  for(const original of record.allocations){
+    const row={...original};delete row.batch_id
+    const key=JSON.stringify([row.group_id,row.plot_id]),previous=groups.get(key)
+    if(!previous){groups.set(key,row);continue}
+    const a=JSON.parse(previous.inputs_json),b=JSON.parse(row.inputs_json)
+    for(const [name,value]of Object.entries(b.quantities||{}))a.quantities[name]=sum(a.quantities[name],value)
+    if(a.totalWeight!=null||b.totalWeight!=null)a.totalWeight=sum(a.totalWeight,b.totalWeight)
+    previous.inputs_json=JSON.stringify(a)
+  }
+  record.allocations=[...groups.values()]
+}
+export async function clearRetiredProductionCache(){
+  await db.cache.toCollection().modify(entry=>{
+    if(!entry.value||typeof entry.value!=='object')return
+    const value=entry.value as any
+    if(entry.key.endsWith(':bootstrap')){delete value.batches;delete value.sprays}
+    if(entry.key.includes(':records:')&&Array.isArray(value))for(const record of value)mergeRetiredAllocations(record)
+    if(entry.key.endsWith(':farm')&&value.rows)for(const kind of ['batch','activity','expense','costs'])delete value.rows[kind]
+  })
+  for(let i=localStorage.length-1;i>=0;i--){const key=localStorage.key(i);if(!key?.startsWith('farm-command:'))continue;try{if(['batch','activity','expense'].includes(JSON.parse(localStorage.getItem(key)||'{}').kind))localStorage.removeItem(key)}catch{/* Preserve other pending requests. */}}
+}
 export async function initialize(month:string){
+  await clearRetiredProductionCache()
   if(!session.value)return
   const uid=session.value.user.id
   // Recover interrupted online requests with their original IDs after a reload.
@@ -46,11 +78,22 @@ export async function initialize(month:string){
   await loadQueue()
   if(navigator.onLine){try{await refresh(month);await synchronize()}catch(e){reachable.value=false;syncError.value=(e as Error).message}}
 }
+export async function acceptEpoch(b:Bootstrap){
+  if(!b.farmState)return false
+  const cached=boot.value?.farmState?.epoch
+  const staleQueue=await db.queue.filter(row=>row.operation.epoch!==b.farmState?.epoch).count()
+  if((cached&&cached!==b.farmState.epoch)||(b.farmState.enforced&&staleQueue>0)){
+    await db.transaction('rw',db.queue,db.cache,async()=>{await db.queue.clear();await db.cache.clear()})
+    for(let i=localStorage.length-1;i>=0;i--){const key=localStorage.key(i);if(key?.startsWith('farm-command:'))localStorage.removeItem(key)}
+    queue.value=[];records.value=[];boot.value=b;syncError.value='数据已重置，旧缓存和待传记录已作废，请重新加载';window.dispatchEvent(new Event('farm-reset'));return true
+  }return false
+}
 export async function refresh(month:string){
   const current=session.value;if(!current)return
   const generation=++refreshGeneration
   const [b,r]=await Promise.all([api<Bootstrap>('/bootstrap'),api<Harvest[]>('/records?month='+month)])
   if(session.value?.user.id!==current.user.id||generation!==refreshGeneration)return
+  await acceptEpoch(b)
   await db.transaction('rw',db.cache,async()=>{await db.cache.put({key:current.user.id+':bootstrap',value:b});const key=current.user.id+':records:'+month;const saved=await db.cache.get(key);const merged=mergeRecords(r,(saved?.value as Harvest[])||[]);await db.cache.put({key,value:merged});if(session.value?.user.id===current.user.id&&generation===refreshGeneration)records.value=mergeRecords(merged,records.value.filter(row=>row.work_date.startsWith(month)))})
   if(session.value?.user.id!==current.user.id||generation!==refreshGeneration)return
   boot.value=b;syncError.value='';reachable.value=true;window.dispatchEvent(new Event('farm-refreshed'))
@@ -70,6 +113,7 @@ async function storeOperation(operation:Operation,replaces?:string,state:Pending
 }
 export async function enqueue(operation:Operation,replaces?:string){
   operation=JSON.parse(JSON.stringify(operation))
+  if(boot.value?.farmState&&!operation.epoch)operation.epoch=boot.value.farmState.epoch
   await storeOperation(operation,replaces)
   await loadQueue();void synchronize()
 }
@@ -82,6 +126,7 @@ async function cacheRecord(uid:string,record?:Harvest){
 export async function submit(operation:Operation,replaces?:string):Promise<string>{
   // Freeze nested form metadata as a plain payload before IndexedDB or any await.
   operation=JSON.parse(JSON.stringify(operation))
+  if(boot.value?.farmState&&!operation.epoch)operation.epoch=boot.value.farmState.epoch
   if(!navigator.onLine){await enqueue(operation,replaces);return '已保存在本机，联网后自动同步'}
   const current=session.value;if(!current)throw new Error('请先登录')
   const uid=current.user.id
@@ -124,6 +169,7 @@ async function runSync(){
     if(session.value?.user.id!==uid)return
     syncing.value=true;syncError.value=''
     try{
+      if(boot.value?.farmState){const fresh=await api<Bootstrap>('/bootstrap',{headers:{Authorization:'Bearer '+current.token}});if(session.value?.user.id!==uid)return;if(await acceptEpoch(fresh))return;boot.value=fresh}
       const pending=await db.transaction('rw',db.queue,async()=>{const list=(await db.queue.where('userId').equals(uid).filter(q=>q.state==='pending').sortBy('createdAt')).slice(0,100);for(const item of list)await db.queue.update(item.operationId,{attempted:true});return list})
       if(!pending.length||session.value?.user.id!==uid)return
       const result=await api<{operationId:string;result:SyncResult}[]>('/sync',{method:'POST',headers:{Authorization:'Bearer '+current.token},body:JSON.stringify(pending.slice(0,100).map(q=>q.operation))})

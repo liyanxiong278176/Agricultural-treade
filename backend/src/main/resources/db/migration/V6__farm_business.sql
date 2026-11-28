@@ -1,0 +1,8 @@
+CREATE TABLE farm_state (id INT PRIMARY KEY, epoch VARCHAR(36) NOT NULL, enforced BOOLEAN NOT NULL DEFAULT FALSE);
+INSERT INTO farm_state VALUES(1,'legacy',FALSE);
+CREATE TABLE farm_document (id VARCHAR(36) PRIMARY KEY, kind VARCHAR(24) NOT NULL, body_json LONGTEXT NOT NULL, version INT NOT NULL DEFAULT 1, actor_id VARCHAR(36) NOT NULL, created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP, updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP);
+CREATE INDEX farm_document_kind ON farm_document(kind,created_at,id);
+CREATE TABLE farm_command (id VARCHAR(36) PRIMARY KEY, actor_id VARCHAR(36) NOT NULL, request_hash VARCHAR(64) NOT NULL, result_json LONGTEXT NOT NULL);
+ALTER TABLE record_plot ADD COLUMN batch_id VARCHAR(36) NOT NULL DEFAULT '';
+ALTER TABLE record_plot DROP PRIMARY KEY;
+ALTER TABLE record_plot ADD PRIMARY KEY(record_id,group_id,plot_id,batch_id);

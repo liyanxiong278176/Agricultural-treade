@@ -1,0 +1,26 @@
+[
+  {
+    "database": "harvest_qa_20261017",
+    "port": 13316,
+    "accounts": 7,
+    "accountsUnchanged": true,
+    "rowsRemoved": 0,
+    "verifiedAt": "2026-11-27T13:43:23.043469+08:00"
+  },
+  {
+    "database": "harvest_reference_qa",
+    "port": 13316,
+    "accounts": 5,
+    "accountsUnchanged": true,
+    "rowsRemoved": 0,
+    "verifiedAt": "2026-11-27T13:43:23.288777+08:00"
+  },
+  {
+    "database": "harvest_test",
+    "port": 13316,
+    "accounts": 3,
+    "accountsUnchanged": true,
+    "rowsRemoved": 0,
+    "verifiedAt": "2026-11-27T13:43:23.561029+08:00"
+  }
+]
