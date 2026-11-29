@@ -1,0 +1,98 @@
+/* Screen-only palette: printed reports keep their existing paper colors. */
+@media screen {
+  .topbar .theme-toggle {width:40px;min-height:40px;padding:8px;flex-shrink:0}
+  html[data-ledger-theme='light'] {color-scheme:light}
+  html[data-ledger-theme='dark'] {
+    color-scheme:dark;
+    --canvas:#111318;
+    --paper:#1e222a;
+    --surface-raised:#272d36;
+    --surface-input:#161b22;
+    --surface-sidebar:#0c1016;
+    --table-heading:#242b34;
+    --table-stripe:#222730;
+    --table-hover:#2b333f;
+    --ink:#f8fafc;
+    --muted:#a8b1bf;
+    --line:rgba(255,255,255,.10);
+    --line-strong:rgba(255,255,255,.18);
+    --green:#8bd0b0;
+    --action-bg:#62b895;
+    --action-hover:#78c6a5;
+    --action-ink:#0d1b15;
+    --selection-bg:#203c32;
+    --focus:#9bd8bb;
+    --red:#f6aaa2;
+    --gold:#dfc18b;
+    --leaf-soft:var(--surface-raised);
+    --shadow-panel:0 4px 16px rgba(0,0,0,.18),0 1px 0 rgba(255,255,255,.025) inset;
+    --shadow-overlay:0 20px 64px rgba(0,0,0,.5);
+    color:var(--ink);background:var(--canvas);
+  }
+  html[data-ledger-theme='dark'] body {background:var(--canvas)}
+  html[data-ledger-theme='dark'] :is(.app-layout,.login-form) {color:var(--ink)}
+  html[data-ledger-theme='dark'] :where(.app-layout,.login-layout) :is(.panel,.stat,.operations-hub,.ledger-toolbar,.summary-card,.payroll-summary,.list-loading,.quote-result,.login-form>div) {
+    background:var(--paper);border:1px solid var(--line);box-shadow:var(--shadow-panel);
+  }
+  html[data-ledger-theme='dark'] :where(.app-layout,.login-layout) :is(.topbar,.bottom-nav) {
+    background:var(--paper);border-color:var(--line);box-shadow:0 1px 8px rgba(0,0,0,.15);
+  }
+  html[data-ledger-theme='dark'] :where(.app-layout,.login-layout) :is(.modal,.worker-options,.record-action-menu) {
+    background:var(--surface-raised);border:1px solid var(--line-strong);box-shadow:var(--shadow-overlay);
+  }
+  html[data-ledger-theme='dark'] :where(.app-layout,.login-layout) .modal-actions {background:var(--surface-raised);border-color:var(--line)}
+
+  /* Separate action fills from accent text to avoid fluorescent green surfaces. */
+  html[data-ledger-theme='dark'] :where(.app-layout,.login-layout) button {background:var(--surface-raised);color:var(--ink);border-color:var(--line-strong);box-shadow:none}
+  html[data-ledger-theme='dark'] .app-layout .topbar .header-logout {background:var(--surface-raised);color:var(--ink);border-color:var(--line-strong)}
+  html[data-ledger-theme='dark'] :where(.app-layout,.login-layout) button:hover:not(:disabled) {background:var(--table-hover);border-color:rgba(255,255,255,.3)}
+  html[data-ledger-theme='dark'] :where(.app-layout,.login-layout) button.primary {background:var(--action-bg);border-color:var(--action-bg);color:var(--action-ink);font-weight:650}
+  html[data-ledger-theme='dark'] :where(.app-layout,.login-layout) button.primary:hover:not(:disabled) {background:var(--action-hover);border-color:var(--action-hover)}
+  html[data-ledger-theme='dark'] :where(.app-layout,.login-layout) :is(button,a,input,select,textarea,summary):focus-visible {outline:2px solid var(--focus);outline-offset:3px}
+  html[data-ledger-theme='dark'] :where(.app-layout,.login-layout) button:disabled {opacity:.45}
+  html[data-ledger-theme='dark'] :where(.app-layout,.login-layout) :is(.text-danger,.danger-action>button) {color:var(--red)}
+  html[data-ledger-theme='dark'] :where(.app-layout,.login-layout) :is(.icon-button,.tabs button,.bottom-nav button) {background:transparent}
+
+  /* Inputs use a separate inset surface, with stronger borders than panels. */
+  html[data-ledger-theme='dark'] :where(.app-layout,.login-layout) :is(input,select,textarea,.month-control) {background:var(--surface-input);color:var(--ink);border-color:var(--line-strong)}
+  html[data-ledger-theme='dark'] :where(.app-layout,.login-layout) :is(input,select,textarea):hover {border-color:rgba(255,255,255,.32)}
+  html[data-ledger-theme='dark'] :where(.app-layout,.login-layout) :is(input,select,textarea):focus {border-color:var(--green);box-shadow:0 0 0 3px rgba(139,208,176,.12)}
+  html[data-ledger-theme='dark'] :where(.app-layout,.login-layout) :is(input,select,textarea):disabled {background:var(--surface-raised);color:var(--muted)}
+  html[data-ledger-theme='dark'] :where(.app-layout,.login-layout) :is(input,textarea)::placeholder {color:var(--muted);opacity:1}
+  html[data-ledger-theme='dark'] :where(.app-layout,.login-layout) .month-control input {background:transparent}
+  html[data-ledger-theme='dark'] :where(.app-layout,.login-layout) .weight-result input[readonly] {background:var(--surface-input);color:var(--ink)}
+
+  html[data-ledger-theme='dark'] :where(.app-layout,.login-layout) :is(.breadcrumbs,.user-chip small,.season-label,.stat>span,.stat>small,.stat>strong>small,.hub-actions small,.page-footer,.period-label,label,.period-field legend,.check-label,.list-row small,.quantity-row small,.comparison small,.comparison span,.modal-actions p,.demo-accounts,.login-kicker,.ticket-period,.ticket-bottom,.ticket-units span,.ticket-top,.payroll-summary span,.payroll-summary p,td small) {color:var(--muted)}
+  html[data-ledger-theme='dark'] :where(.app-layout,.login-layout) :is(h1,h2,h3,.breadcrumbs strong,.stat>strong,.hub-actions strong,td,td strong,.history-panel>summary,.amount,.payroll-summary strong,.quote-result strong) {color:var(--ink)}
+  html[data-ledger-theme='dark'] :where(.app-layout,.login-layout) :is(h1,.stat>strong,.payroll-summary strong,.amount,.payroll-table td:nth-child(4)) {font-weight:700}
+  html[data-ledger-theme='dark'] :where(.app-layout,.login-layout) :is(.connection:not(.offline),.eyebrow,.hub-icon,.stat>svg,.avatar,.quantity-panel h3) {color:var(--green)}
+  html[data-ledger-theme='dark'] :where(.app-layout,.login-layout) :is(.hub-actions button,.hub-icon,.stat>svg,.avatar,.quantity-panel,.stage-card,.trial-panel,.comparison>div,.editor-context,pre,.segmented,.loading-line,.summary-card.deleted) {background:var(--surface-raised);border-color:var(--line)}
+  html[data-ledger-theme='dark'] :where(.app-layout,.login-layout) :is(.section-title,.workspace-controls,.page-footer,.modal-head,.list-row) {border-color:var(--line)}
+
+  /* Explicit cell fills keep zebra stripes continuous through sticky columns. */
+  html[data-ledger-theme='dark'] :where(.app-layout,.login-layout) :is(th,.ledger-table th:last-child,.daily-table th.no-print,.business-tables thead th,.detail-fields>tbody>tr>th) {background:var(--table-heading);color:var(--muted);font-weight:600}
+  html[data-ledger-theme='dark'] :where(.app-layout,.login-layout) :is(th,td) {border-bottom:1px solid var(--line)}
+  html[data-ledger-theme='dark'] .app-layout tbody tr>td {background:var(--paper)}
+  html[data-ledger-theme='dark'] .app-layout tbody tr:nth-child(even)>td {background:var(--table-stripe)}
+  html[data-ledger-theme='dark'] .app-layout tbody tr:hover>td {background:var(--table-hover)}
+  html[data-ledger-theme='dark'] :where(.app-layout,.login-layout) .payroll-table :is(th,td) {padding-top:17px;padding-bottom:17px}
+  html[data-ledger-theme='dark'] :where(.app-layout,.login-layout) :is(.segmented button.selected,.tabs button.active,.bottom-nav button.active,.worker-options li.highlighted) {background:var(--selection-bg);color:var(--green);border-color:rgba(139,208,176,.3)}
+
+  html[data-ledger-theme='dark'] :where(.app-layout,.login-layout) :is(.tag,.tag.good,.notice.success) {background:#223b30;color:#a8d9be;border-color:#395c49}
+  html[data-ledger-theme='dark'] :where(.app-layout,.login-layout) :is(.notice,.tag.neutral) {background:var(--surface-raised);color:#cbd5e1;border-color:var(--line)}
+  html[data-ledger-theme='dark'] :where(.app-layout,.login-layout) .tag.warning {background:#403624;color:#e9cf99;border-color:#655334}
+  html[data-ledger-theme='dark'] :where(.app-layout,.login-layout) :is(.tag.error,.notice.danger) {background:#402a2d;color:#efb1aa;border-color:#684249}
+  html[data-ledger-theme='dark'] :where(.app-layout,.login-layout) .modal-shade {background:rgba(0,0,0,.65)}
+  html[data-ledger-theme='dark'] :where(.app-layout,.login-layout) .chart[aria-busy=true]::before {background:var(--paper)}
+  html[data-ledger-theme='dark'] :where(.app-layout,.login-layout) .login-form {background:var(--canvas)}
+
+  html[data-ledger-theme='dark'] .app-layout .sidebar {background:var(--surface-sidebar);border-right:1px solid var(--line)}
+  html[data-ledger-theme='dark'] .app-layout .sidebar :is(.brand img,.brand-mark) {background:var(--surface-raised)}
+  html[data-ledger-theme='dark'] .app-layout .sidebar :is(.sidebar-label,.nav-group h2,.brand small,.farm-label small) {color:var(--muted)}
+  html[data-ledger-theme='dark'] .app-layout .sidebar-bottom {border-color:var(--line)}
+  html[data-ledger-theme='dark'] .app-layout .sidebar nav button {background:transparent;color:#b7c0cd;border:1px solid transparent}
+  html[data-ledger-theme='dark'] .app-layout .sidebar nav button.active {background:var(--selection-bg);color:var(--ink);border-color:rgba(139,208,176,.2)}
+  html[data-ledger-theme='dark'] .app-layout .sidebar nav button.active::before {background:var(--green);width:3px;top:9px;bottom:9px}
+  html[data-ledger-theme='dark'] .app-layout .sidebar nav button.active svg {color:var(--green)}
+  html[data-ledger-theme='dark'] .app-layout .sidebar nav button:hover:not(.active) {background:#1c232d;color:var(--ink)}
+}

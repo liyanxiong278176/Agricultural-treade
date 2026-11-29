@@ -4,6 +4,8 @@ import './style.css'
 import './workbench.css'
 import './experience.css'
 import './enterprise.css'
+import './theme.css'
+import './theme'
 import {installDialogAccessibility} from './dialog-accessibility'
 import {clearRetiredMapData} from './farm'
 void clearRetiredMapData().finally(()=>{createApp(App).mount('#app');installDialogAccessibility()})
