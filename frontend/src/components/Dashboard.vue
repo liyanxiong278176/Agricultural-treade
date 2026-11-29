@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import {computed,onMounted,onBeforeUnmount,ref,watch,nextTick} from 'vue'
 import type {ECharts} from 'echarts/core'
-import {Sprout,NotebookPen,Users,Coins,ArrowUpRight,ClipboardCheck,Wallet} from 'lucide-vue-next'
+import {Sprout,NotebookPen,Users,Coins,ArrowUpRight} from 'lucide-vue-next'
 import {records,boot} from '../data'
 import DataList from './DataList.vue'
 defineProps<{month:string}>()
@@ -36,33 +36,8 @@ const resize=()=>charts.forEach(c=>c.resize())
 onMounted(()=>void prepareCharts());watch(valid,async()=>{await nextTick();render()},{deep:true});window.addEventListener('resize',resize);onBeforeUnmount(()=>{disposed=true;window.removeEventListener('resize',resize);charts.forEach(c=>c.dispose())})
 watch(metric,render)
 </script>
-<template>
-  <section class="overview-page" aria-labelledby="overview-title">
-    <div class="overview-heading page-intro">
-      <div><p class="eyebrow">田间账本 / 月度工作台</p><h1 id="overview-title">农场概览</h1><p class="muted">{{boot?.user.role==='ADMIN'?'查看农场全量账本，掌握本月采摘与工资。':'查看你有权访问的采摘记录与核算工资。'}}</p></div>
-      <button class="primary" @click="emit('create')"><NotebookPen :size="18"/>记一笔采摘</button>
-    </div>
-    <div class="month-folio"><div><span class="folio-label">账本月份</span><strong>{{month.replace('-', ' / ')}}</strong></div><p>按实际采摘日期归属<span>已入账记录 · 不含本机待同步操作</span></p><span class="folio-stamp">采摘 / 核账</span></div>
-    <div class="stats-grid">
-      <article class="stat stat-wage"><Coins/><span>本月核算工资</span><strong>¥ {{amount.toLocaleString('zh-CN',{minimumFractionDigits:2,maximumFractionDigits:2})}}</strong><small>按当前有效记录核算，不代表已付款</small></article>
-      <article class="stat"><NotebookPen/><span>采摘记录</span><strong>{{valid.length}}<small>笔</small></strong><small>按工人、日期、时段和产品归档</small></article>
-      <article class="stat"><Users/><span>本月参与工人</span><strong>{{new Set(valid.map(r=>r.worker_id)).size}}<small>人</small></strong><small>当前可见记录中的参与工人</small></article>
-      <article class="stat"><Sprout/><span>在用产品</span><strong>{{boot?.products.filter(p=>p.active).length||0}}<small>种</small></strong><small>按各产品的计费规则核算</small></article>
-    </div>
-    <nav class="task-shortcuts" aria-label="常用业务入口">
-      <button @click="emit('navigate','records')"><span class="task-icon"><NotebookPen :size="21"/></span><span><strong>采摘账本</strong><small>查记录，补记采摘量</small></span><ArrowUpRight :size="18"/></button>
-      <button @click="emit('navigate','daily')"><span class="task-icon"><ClipboardCheck :size="21"/></span><span><strong>每日核对</strong><small>核实工作量与纸表签字</small></span><ArrowUpRight :size="18"/></button>
-      <button @click="emit('navigate','payroll')"><span class="task-icon"><Wallet :size="21"/></span><span><strong>月度工资</strong><small>查询应发，查看核对表</small></span><ArrowUpRight :size="18"/></button>
-    </nav>
-    <div class="overview-analysis-heading"><div><p class="eyebrow">从账目看采摘</p><h2>本月统计</h2></div><p class="muted">只比较同一单位的工作量</p></div>
-    <div class="ledger-toolbar overview-metrics"><span class="metric-caption">统计指标</span><div class="segmented" role="group" aria-label="统计指标"><button :class="{selected:metric==='money'}" :aria-pressed="metric==='money'" @click="metric='money'">工资金额</button><button :class="{selected:metric==='WEIGHT'}" :aria-pressed="metric==='WEIGHT'" @click="metric='WEIGHT'">重量 / 公斤</button><button :class="{selected:metric==='PIECE'}" :aria-pressed="metric==='PIECE'" @click="metric='PIECE'">计件 / 筐</button></div><span class="muted">单位：{{unit}}</span></div>
-    <div v-if="!valid.length" class="overview-empty notice"><Sprout :size="22"/><div><strong>这个月还没有有效采摘记录</strong><p>可切换账本月份查看，或记下本月第一笔采摘。</p></div><button @click="emit('create')">记一笔采摘</button></div>
-    <div class="charts-grid">
-      <section class="panel"><div class="section-title"><div><h3>产品{{metricName}}排行</h3><p class="muted">按产品汇总，比较本月采摘贡献</p></div><span class="tag neutral">{{unit}}</span></div><div ref="chartA" class="chart" :aria-busy="!chartReady&&!chartError" role="img" :aria-label="'各产品'+metricName+'柱状图，单位'+unit"/></section>
-      <section class="panel"><div class="section-title"><div><h3>工人{{metricName}}占比</h3><p class="muted">当前可见记录的工人分布</p></div><span class="tag neutral">{{unit}}</span></div><div ref="chartB" class="chart" :aria-busy="!chartReady&&!chartError" role="img" :aria-label="'工人'+metricName+'占比饼图，单位'+unit"/></section>
-      <section class="panel wide"><div class="section-title"><div><h3>每日{{metricName}}趋势</h3><p class="muted">按实际采摘日期汇总</p></div><span class="tag neutral">{{unit}}</span></div><div ref="chartC" class="chart" :aria-busy="!chartReady&&!chartError" role="img" :aria-label="'每日'+metricName+'趋势图，单位'+unit"/></section>
-    </div>
-    <p v-if="chartError" class="notice danger" role="alert">{{chartError}}<button @click="reopen">重新打开页面</button></p>
-    <details class="panel chart-data"><summary>查看统计数据表 · {{metricName}} / {{unit}}</summary><p class="muted">与上方图表使用相同月份、有效记录和统计单位。</p><label>汇总方式<select v-model="tableGroup" aria-label="统计数据汇总方式"><option value="product">按产品</option><option value="worker">按工人</option><option value="day">按采摘日期</option></select></label><DataList :rows="dataRows" :show-search="false" scope="统计数据" v-slot="{items}"><div class="table-wrap"><table><thead><tr><th>{{tableGroup==='worker'?'工人':tableGroup==='day'?'采摘日期':'产品'}}</th><th class="numeric">{{metricName}}（{{unit}}）</th></tr></thead><tbody><tr v-for="row in items" :key="row.name"><td>{{row.name}}</td><td class="numeric">{{Number(row.value).toLocaleString('zh-CN',{maximumFractionDigits:2})}}</td></tr></tbody></table></div></DataList></details>
-  </section>
-</template>
+<template><div class="page-intro"><div><p class="eyebrow">每一份收获，都有据可查</p><h1>农场概览<span class="title-dot">.</span></h1><p class="muted">{{month}} · {{boot?.user.role==='ADMIN'?'农场全量账本':'你可查看的采摘记录'}}</p></div><button class="primary" @click="emit('create')"><NotebookPen :size="18"/>记一笔采摘</button></div>
+  <div class="stats-grid"><article class="stat"><Coins/><span>本月核算工资</span><strong>¥ {{amount.toLocaleString('zh-CN',{minimumFractionDigits:2,maximumFractionDigits:2})}}</strong><small>根据当前已接收记录核算</small></article><article class="stat"><NotebookPen/><span>采摘记录</span><strong>{{valid.length}}<small>笔</small></strong><small>按工人、日期、时段、产品归档</small></article><article class="stat"><Users/><span>本月参与工人</span><strong>{{new Set(valid.map(r=>r.worker_id)).size}}<small>人</small></strong><small>多名记录员协作，按工人汇总</small></article><article class="stat"><Sprout/><span>在用产品</span><strong>{{boot?.products.filter(p=>p.active).length||0}}<small>种</small></strong><small>计费规则分别配置在具体产品</small></article></div>
+  <section class="operations-hub" aria-label="日常工作快捷入口"><div class="hub-heading"><span class="hub-icon"><Sprout :size="24"/></span><div><p class="eyebrow">农场日常工作</p><h2>从采摘记录，到月末核算</h2><p class="muted">按实际采摘日期归档，核对工作量，汇总月度工资。</p></div></div><div class="hub-actions"><button @click="emit('navigate','records')"><NotebookPen :size="20"/><span><strong>采摘账本</strong><small>查看与维护采摘记录</small></span><ArrowUpRight :size="17"/></button><button @click="emit('navigate','daily')"><Users :size="20"/><span><strong>每日核对</strong><small>核对当天工作量与工资</small></span><ArrowUpRight :size="17"/></button><button @click="emit('navigate','payroll')"><Coins :size="20"/><span><strong>月度工资</strong><small>查看月度汇总与出表</small></span><ArrowUpRight :size="17"/></button></div></section>
+  <div class="ledger-toolbar"><span class="muted">统计口径 · 只比较同一单位的工作量</span><div class="segmented"><button :class="{selected:metric==='money'}" @click="metric='money'">工资金额</button><button :class="{selected:metric==='WEIGHT'}" @click="metric='WEIGHT'">重量 / 公斤</button><button :class="{selected:metric==='PIECE'}" @click="metric='PIECE'">计件 / 筐</button></div></div><div class="charts-grid"><section class="panel"><div class="section-title"><h3>产品{{metricName}}排行</h3><span class="muted">单位：{{unit}}</span></div><div ref="chartA" class="chart" :aria-busy="!chartReady&&!chartError" role="img" :aria-label="'各产品'+metricName+'柱状图，单位'+unit"/></section><section class="panel"><div class="section-title"><h3>工人{{metricName}}占比</h3><span class="muted">当前可见记录</span></div><div ref="chartB" class="chart" :aria-busy="!chartReady&&!chartError" role="img" :aria-label="'工人'+metricName+'占比饼图，单位'+unit"/></section><section class="panel wide"><div class="section-title"><h3>每日{{metricName}}趋势</h3><span class="muted">按实际采摘日期</span></div><div ref="chartC" class="chart" :aria-busy="!chartReady&&!chartError" role="img" :aria-label="'每日'+metricName+'趋势图，单位'+unit"/></section></div>
+<p v-if="chartError" class="notice danger" role="alert">{{chartError}}<button @click="reopen">重新打开页面</button></p><details class="panel chart-data"><summary>查看统计数据表 · {{metricName}} / {{unit}}</summary><p class="muted">与上方图表使用相同月份、有效记录和统计单位。</p><label>汇总方式<select v-model="tableGroup" aria-label="统计数据汇总方式"><option value="product">按产品</option><option value="worker">按工人</option><option value="day">按采摘日期</option></select></label><DataList :rows="dataRows" :show-search="false" scope="统计数据" v-slot="{items}"><div class="table-wrap"><table><thead><tr><th>{{tableGroup==='worker'?'工人':tableGroup==='day'?'采摘日期':'产品'}}</th><th class="numeric">{{metricName}}（{{unit}}）</th></tr></thead><tbody><tr v-for="row in items" :key="row.name"><td>{{row.name}}</td><td class="numeric">{{Number(row.value).toLocaleString('zh-CN',{maximumFractionDigits:2})}}</td></tr></tbody></table></div></DataList></details></template>

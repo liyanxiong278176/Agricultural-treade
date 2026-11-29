@@ -11,8 +11,8 @@ import {beginTask} from '../experience'
 const month=defineModel<string>('month',{required:true})
 const emit=defineEmits<{issued:[]}>()
 const evidenceWorker=ref(''),query=ref(''),tick=ref(0),error=ref(''),busy=ref(false)
-const summary=ref<{earned:number}|null>(null),matchedCount=ref(0),exporting=ref(false),legacySnapshot=ref<string|null>(null)
-const draft=ref<Payroll|null>(null),historyReport=ref<PayrollReport|null>(null),printReport=ref<PayrollReport|null>(null)
+const summary=ref<{earned:number}|null>(null),matchedCount=ref(0),exporting=ref(false)
+const draft=ref<Payroll|null>(null),printReport=ref<PayrollReport|null>(null)
 const reportId=ref('')
 const params=computed(()=>({month:month.value,q:query.value}))
 const owner=computed(()=>session.value?.user.role==='ADMIN')
@@ -22,8 +22,6 @@ const ready=computed(()=>online.value&&reachable.value&&!pending.value)
 
 watch(month,()=>{
   draft.value=null
-  historyReport.value=null
-  legacySnapshot.value=null
   evidenceWorker.value=''
   error.value=''
   summary.value=null
@@ -77,14 +75,6 @@ async function issue(){
     if(e instanceof HttpError&&e.status===409)draft.value=null
   }finally{busy.value=false}
 }
-async function showHistory(id:string){
-  const selectedMonth=month.value
-  error.value=''
-  try{
-    const report=await api<PayrollReport>('/payroll/reports/'+id)
-    if(month.value===selectedMonth)historyReport.value=report
-  }catch(e){if(month.value===selectedMonth)error.value=(e as Error).message}
-}
 async function exportExcel(){
   if(exporting.value)return
   exporting.value=true
@@ -124,34 +114,13 @@ async function exportExcel(){
         <tbody><tr v-for="w in (items as PayWorker[])" :key="w.workerId"><td><strong>{{w.name}}</strong><small>{{w.code}}</small></td><td class="numeric">{{w.pieces}}</td><td class="numeric">{{w.weightKg}}</td><td class="numeric">{{money(w.earned)}}</td><td><button class="compact" @click="evidenceWorker=w.workerId">计算依据与变化</button></td></tr></tbody>
       </table></section></template><template #empty><p>{{query?'未找到匹配的工人。试试姓名或工号，或清除工人筛选。':'本月暂无采摘工资。请核对工资月份；如有漏记，请到采摘账本补录。'}}</p><button v-if="query" @click="query=''">清除工人筛选</button></template>
     </DataList>
-    <div class="two-column">
-      <section class="panel">
-        <h3>月度工资核对表版本</h3>
-        <DataList :key="month" endpoint="/query/payroll-reports" :params="{month}" :refresh-key="tick" :show-search="false" scope="月报版本" v-slot="{items}">
-          <div v-for="r in items" :key="r.id" class="list-row"><div><strong>第 {{r.version}} 版</strong><small>{{r.created_at}} · {{r.creator_name}}</small></div><button class="compact" @click="showHistory(r.id)">查看版本</button></div>
-        </DataList>
-      </section>
-      <details class="panel history-panel">
-        <summary>历史工资核算快照</summary>
-        <DataList :key="month" endpoint="/query/settlements" :params="{month}" :show-search="false" scope="历史账目快照" empty-text="本月没有历史工资核算快照。正式出表记录请查看月度工资核对表版本。" v-slot="{items}">
-          <div v-for="s in items" :key="s.id" class="list-row"><div><strong>{{s.kind==='MONTHLY'?'账目快照':'调整快照'}}</strong><small>{{s.created_at}}</small></div><button class="compact" @click="legacySnapshot=s.id">查看快照</button></div>
-        </DataList>
-      </details>
-    </div>
-    <div v-if="draft||historyReport" class="modal-shade" @click.self="!busy&&(draft=null,historyReport=null)">
-      <section class="modal wide-modal" role="dialog" aria-modal="true" :aria-label="draft?'预览工资核对表':'月报历史版本'">
-        <div class="modal-head"><h2>{{draft?'预览工资核对表':'月报历史版本'}}</h2><button aria-label="关闭" :disabled="busy" @click="draft=null;historyReport=null">关闭</button></div>
+    <div v-if="draft" class="modal-shade" @click.self="!busy&&(draft=null)">
+      <section class="modal wide-modal" role="dialog" aria-modal="true" aria-label="预览工资核对表">
+        <div class="modal-head"><h2>预览工资核对表</h2><button aria-label="关闭" :disabled="busy" @click="draft=null">关闭</button></div>
         <p v-if="draft" class="notice">正式出表后，表内采摘记录只能留痕更正。汇总表包含该月全部工人，签字后请保管纸表。</p>
         <p v-if="error" class="notice danger" role="alert">{{error}}</p>
         <PayrollSignoffTable v-if="draft" :month="draft.month" :workers="draft.workers"/>
-        <PayrollSignoffTable v-else-if="historyReport" :month="historyReport.month" :workers="historyReport.workers" :report="historyReport"/>
         <div v-if="draft" class="modal-actions"><button class="primary" :disabled="busy||!ready" @click="issue">正式生成并打印</button></div>
-      </section>
-    </div>
-    <div v-if="legacySnapshot" class="modal-shade" @click.self="legacySnapshot=null">
-      <section class="modal wide-modal" role="dialog" aria-modal="true" aria-label="历史工资核算快照">
-        <div class="modal-head"><h2>历史账目明细快照</h2><button aria-label="关闭" @click="legacySnapshot=null">关闭</button></div>
-        <DataList endpoint="/query/settlement-lines" :params="{settlementId:legacySnapshot}" scope="快照明细" v-slot="{items}"><div class="table-wrap"><table><thead><tr><th>工人</th><th>采摘日期 / 时段</th><th>产品</th><th class="numeric">本次确认金额</th></tr></thead><tbody><tr v-for="l in items" :key="l.id"><td>{{l.worker_name}}</td><td>{{JSON.parse(l.snapshot_json).record.work_date}} {{JSON.parse(l.snapshot_json).record.period==='AM'?'上午':'下午'}}</td><td>{{JSON.parse(l.snapshot_json).record.product_name}}</td><td class="numeric">{{money(l.amount)}}</td></tr></tbody></table></div></DataList>
       </section>
     </div>
     <WageEvidence v-if="evidenceWorker" :worker-id="evidenceWorker" :month="month" @close="evidenceWorker=''"/>
