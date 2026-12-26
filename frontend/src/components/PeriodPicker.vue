@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import DatePicker from './DatePicker.vue'
 import {computed,ref,watch} from 'vue'
 import {CalendarRange,ChevronLeft,ChevronRight} from 'lucide-vue-next'
 import {type Span,dateLabel,rangeOf,wholeMonth,shift} from '../range'
@@ -31,9 +32,9 @@ watch(range,()=>draft.value={...range.value})
     <button class="icon-button" aria-label="下一时段" @click="step(1)"><ChevronRight :size="17"/></button>
   </div>
   <form v-else @submit.prevent="apply">
-    <input type="date" aria-label="开始日期" required v-model="draft.from" min="0001-01-01" max="9999-12-31"/>
-    <input type="date" aria-label="结束日期" required v-model="draft.to" :min="draft.from" max="9999-12-31"/>
-    <button class="primary">应用</button>
+    <DatePicker label="开始日期" required v-model="draft.from" min="0001-01-01" max="9999-12-31"/>
+    <DatePicker label="结束日期" required v-model="draft.to" :min="draft.from" max="9999-12-31"/>
+    <button class="primary" :disabled="!draft.from||!draft.to||draft.from>draft.to">应用</button>
   </form>
 </div>
 </template>

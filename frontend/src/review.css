@@ -1,5 +1,5 @@
 @media screen{
-  .daily-desk,.daily-print-area,.month-tabs,.wages-overall,.version-check,.wage-views{margin-bottom:var(--gap)}
+  .daily-desk,.daily-review-area,.month-tabs,.wages-overall,.version-check,.wage-views{margin-bottom:var(--gap)}
   .daily-desk{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:16px 24px}
   .review-filter,.sign-meter,.date-stepper,.month-tabs,.statement-head{display:flex;align-items:center;gap:10px}
   .date-stepper :is(input,button),.review-filter :is(input,select){margin:0;width:auto}
@@ -40,7 +40,7 @@
   .breakdown summary strong{float:right}
   .wage-total td{font-weight:700;background:var(--leaf-soft)}
   .payroll-screen .list-query{align-items:end}
-  .payroll-screen .list-query input{margin-bottom:0}
+  .payroll-screen .list-query :is(input,select){margin-bottom:0}
 }
 @media screen and (max-width:1220px){
  .daily-desk{grid-template-columns:minmax(0,1fr);gap:10px}

@@ -38,7 +38,7 @@ public class FarmApi {
     @SuppressWarnings("unchecked")
     List<Map<String,Object>> issues(Actor actor){
         var result=new ArrayList<>(farm.issues());
-        for(var month:farm.db.rows("SELECT month_key FROM payroll_report UNION SELECT month_key FROM settlement")){
+        for(var month:farm.db.rows("SELECT DISTINCT SUBSTRING(CAST(work_date AS CHAR(10)),1,7) AS month_key FROM harvest_record WHERE deleted=FALSE")){
             String key=str(month,"month_key");try{payroll.rows(key);}
             catch(Problem e){result.add(farm.issue("PRICING:"+key,"工资计价需核对",Map.of("month",key,"reason",e.getMessage()),false));}
         }

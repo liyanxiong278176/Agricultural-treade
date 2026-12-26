@@ -14,7 +14,7 @@ export function installDialogAccessibility(){
     if(!next)return
     if(!states.has(next))states.set(next,document.activeElement instanceof HTMLElement?document.activeElement:null)
     let branch:HTMLElement=next.closest<HTMLElement>('.modal-shade')||next
-    while(branch.parentElement){for(const sibling of branch.parentElement.children)if(sibling!==branch&&sibling instanceof HTMLElement&&!sibling.classList.contains('menu-backdrop')&&!['SCRIPT','STYLE'].includes(sibling.tagName)){inerted.set(sibling,sibling.inert);sibling.inert=true}branch=branch.parentElement;if(branch===document.body)break}
+    while(branch.parentElement){for(const sibling of branch.parentElement.children)if(sibling!==branch&&sibling instanceof HTMLElement&&!sibling.classList.contains('menu-backdrop')&&!['SCRIPT','STYLE','DIALOG'].includes(sibling.tagName)){inerted.set(sibling,sibling.inert);sibling.inert=true}branch=branch.parentElement;if(branch===document.body)break}
     if(!next.contains(document.activeElement)){
       const title=next.querySelector<HTMLElement>('h1,h2,h3')
       if(title){title.tabIndex=-1;title.focus({preventScroll:true})}else(focusable(next)[0]||next).focus({preventScroll:true})

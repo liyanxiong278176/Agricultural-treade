@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import DatePicker from './DatePicker.vue'
+import {workerDirectory} from '../workerSearch'
 import {computed,ref,watch,nextTick,onMounted,onBeforeUnmount} from 'vue'
 import {Save,X,Sun,Sunset} from 'lucide-vue-next'
 import {boot,records,activeRule,localDate,submit,OperationRejected,queue,online,session} from '../data'
@@ -45,11 +47,16 @@ function resetQuantities(keep=false){
   cycle.value++
 }
 const entered=computed(()=>Object.values(drafts.value).some(d=>!!d.total||!!d.count)||inputs.value.totalWeight!=null&&inputs.value.totalWeight!==''||Object.values(inputs.value.quantities).some(q=>q!==''&&q!=null))
-async function changeScope(kind:'product'|'date',e:Event){
-  const field=e.target as HTMLInputElement
-  const previous=kind==='product'?product:date,next=field.value
+async function changeScope(kind:'product'|'date',e:Event|string){
+  const previous=kind==='product'?product:date
+  let next:string
+  if(typeof e==='string')next=e
+  else{
+    const field=e.target as HTMLSelectElement
+    next=field.value
+    field.value=previous.value
+  }
   if(previous.value===next)return
-  field.value=previous.value
   if(!next||kind==='date'&&next>localDate()){error.value='请选择有效的实际采摘日期，不可晚于今天';return}
   const before=rule.value
   const after=activeRule(kind==='product'?next:product.value,kind==='date'?next:date.value)
@@ -100,7 +107,7 @@ function resetAfterEntry(){
 const matched=computed(()=>props.record||(props.preserved?.action==='CREATE'?null:lookupDone.value?lookupResult.value:records.value.find(r=>r.worker_id===worker.value&&r.product_id===product.value&&r.work_date===date.value&&r.period===period.value)||null))
 const target=computed(()=>latest.value||matched.value)
 const rule=computed(()=>activeRule(product.value,date.value)),late=computed(()=>date.value<localDate())
-const workers=computed(()=>boot.value?.workers.filter(w=>(w.active||w.id===worker.value)&&(!onlyGroup.value||(w.group_id||'')===group.value))||[])
+const workers=computed(()=>[...workerDirectory.value.values()].filter(w=>(w.active||w.id===worker.value)&&(!onlyGroup.value||(w.group_id||'')===group.value)))
 const compositions=computed(()=>target.value?.allocations?.length?target.value.allocations:[{group_id:target.value?.groups?.[0]?.group_id||'',plot_id:'',group_name:target.value?.groups?.[0]?.group_name||'未分组',plot_name:'未指定地块',inputs_json:target.value?.inputs_json||'{}'}])
 function sourceKey(g:string,p:string){return JSON.stringify([g,p])}
 async function selectSource(event:Event){
@@ -188,7 +195,7 @@ async function save(keep=false){
   if(looking.value){error.value='正在核对已有采摘记录，请稍候';return}
   error.value='';if(conflict.value){error.value='请先核对最新记录';return}
   if(workerSearching.value){error.value='工人搜索尚未确认。请从匹配列表选择，或按Escape保留原工人。';picker.value?.focus();return}
-  if(!worker.value){error.value='尚未选择工人。请按姓名或工号搜索，再从匹配列表选择。';picker.value?.focus();return}
+  if(!worker.value){error.value='尚未选择工人。请按姓名、工号、电话或默认班组搜索，再从匹配列表选择。';picker.value?.focus();return}
   if(!product.value||!rule.value){error.value='所选产品在该日期没有可用计费规则。请核对产品和日期，或联系老板配置。';return}
   if(target.value?.deleted){error.value='原记录已删除，请先在账本恢复原记录';return}
   if(mode.value!=='ADD'&&!sourceAvailable.value){error.value='原班组或地块已变化，请重新选择已有归属';return}
@@ -227,9 +234,9 @@ async function save(keep=false){
 </script>
 <template><div ref="sheet" class="modal-shade side-sheet harvest-sheet" @click.self="requestClose"><section class="modal editor" role="dialog" aria-modal="true" aria-labelledby="editor-title" :aria-busy="busy">
   <div class="modal-head"><div><p class="eyebrow">田间采摘 · {{keepEntering?'连续录入':mode==='MOVE'?'更正归属':mode==='CORRECT'?'更正数量':target?'增加采摘量':'新增采摘'}}</p><h2 id="editor-title">{{keepEntering?'连续录入':mode==='MOVE'?'更正班组与地块归属':mode==='CORRECT'?'更正采摘数量':target?'增加采摘量':'记一笔采摘'}}</h2></div><button class="field-toggle compact" :aria-pressed="preferences.field" @click="preferences.field=!preferences.field">田间模式</button><button class="icon-button" aria-label="关闭" :disabled="busy" @click="requestClose"><X/></button></div>
-  <p v-if="lastReceipt" class="notice success last-receipt" role="status">{{lastReceipt}}</p><div class="editor-context" aria-label="本次采摘信息"><strong>{{boot?.workers.find(w=>w.id===worker)?.name||'请选择工人'}} · {{boot?.products.find(p=>p.id===product)?.name||'请选择产品'}}</strong><span>{{date}} · {{period==='AM'?'上午':period==='FD'?'全天':'下午'}} · {{mode==='MOVE'?'更正归属':mode==='CORRECT'?'更正累计量':target?'本次增加量':'新增采摘'}}</span><span v-if="keepEntering||product">{{retained}}</span></div><p v-if="scopeChanged||lookupError" class="notice">{{lookupError||scopeChanged}}</p><p v-if="target" class="notice">原记录总量：{{summary||'待核对'}}。{{mode==='ADD'?'只填写本次增加量，保存后累计到原记录。':'核对所选数量组成，其他组成保持不变。'}}</p>
+  <p v-if="lastReceipt" class="notice success last-receipt" role="status">{{lastReceipt}}</p><div class="editor-context" aria-label="本次采摘信息"><strong>{{workerDirectory.get(worker)?.name||'请选择工人'}} · {{boot?.products.find(p=>p.id===product)?.name||'请选择产品'}}</strong><span>{{date}} · {{period==='AM'?'上午':period==='FD'?'全天':'下午'}} · {{mode==='MOVE'?'更正归属':mode==='CORRECT'?'更正累计量':target?'本次增加量':'新增采摘'}}</span><span v-if="keepEntering||product">{{retained}}</span></div><p v-if="scopeChanged||lookupError" class="notice">{{lookupError||scopeChanged}}</p><p v-if="target" class="notice">原记录总量：{{summary||'待核对'}}。{{mode==='ADD'?'只填写本次增加量，保存后累计到原记录。':'核对所选数量组成，其他组成保持不变。'}}</p>
   <p v-if="target?.settled" class="notice">该记录已有账目快照，更正必须填写原因，原账单保留，应发工资会按最新数量更新。</p>
-  <form @submit.prevent="save(keepEntering)"><fieldset class="editor-fields" :disabled="busy"><div class="form-grid entry-date"><label>实际采摘日期<input :value="date" @change="changeScope('date',$event)" type="date" :max="localDate()" :disabled="!!record" required/></label><fieldset class="period-field"><legend>采摘时段</legend><div class="segmented"><button type="button" :disabled="!!record" :class="{selected:period==='AM'}" @click="period='AM'"><Sun :size="17"/>上午</button><button type="button" :disabled="!!record" :class="{selected:period==='PM'}" @click="period='PM'"><Sunset :size="17"/>下午</button><button type="button" :disabled="!!record" :class="{selected:period==='FD'}" @click="period='FD'">全天</button></div></fieldset></div>
+  <form @submit.prevent="save(keepEntering)"><fieldset class="editor-fields" :disabled="busy"><div class="form-grid entry-date"><label>实际采摘日期<DatePicker label="实际采摘日期" :model-value="date" @update:model-value="changeScope('date',$event)" :max="localDate()" :disabled="!!record" required/></label><fieldset class="period-field"><legend>采摘时段</legend><div class="segmented"><button type="button" :disabled="!!record" :class="{selected:period==='AM'}" @click="period='AM'"><Sun :size="17"/>上午</button><button type="button" :disabled="!!record" :class="{selected:period==='PM'}" @click="period='PM'"><Sunset :size="17"/>下午</button><button type="button" :disabled="!!record" :class="{selected:period==='FD'}" @click="period='FD'">全天</button></div></fieldset></div>
     <label v-if="mode!=='ADD'&&(compositions.length>1||!sourceAvailable)">选择原班组与地块<select :value="source" @change="selectSource" aria-label="原数量组成" required><option v-if="!sourceAvailable" value="" disabled>请重新选择归属</option><option v-for="c in compositions" :key="sourceKey(c.group_id,c.plot_id)" :value="sourceKey(c.group_id,c.plot_id)">{{c.group_name}} · {{c.plot_name}}</option></select></label>
     <template v-if="mode!=='CORRECT'">
     <label>本次所属班组（选填）<select v-model="group" aria-label="本次所属班组"><option value="">未分组</option><option v-for="g in groupOptions" :key="g.id" :value="g.id">{{g.name}}</option></select></label>
@@ -237,7 +244,7 @@ async function save(keep=false){
     </template>
     <p v-if="mode==='MOVE'" class="notice">直接修改上方所属班组或地块，只转移选中的数量组成；总数量、工资不变。仅改地块无需重新核对。</p>
     <label v-if="!record&&boot?.groups?.length" class="check-label"><input v-model="onlyGroup" type="checkbox"/>只看本组工人</label>
-    <div class="form-grid worker-fields"><WorkerPicker ref="picker" v-model="worker" @searching="workerSearching=$event" :workers="workers" :current-worker="boot?.workers.find(w=>w.id===worker)" :disabled="!!record||busy"/><label>产品<select aria-label="产品" :value="product" @change="changeScope('product',$event)" :disabled="!!record" required><option value="" disabled>选择产品</option><optgroup v-for="c in boot?.categories.filter(c=>c.active)" :key="c.id" :label="c.name"><option v-for="p in boot?.products.filter(p=>p.active&&p.category_id===c.id)" :key="p.id" :value="p.id">{{p.name}}</option></optgroup></select></label></div>
+    <div class="form-grid worker-fields"><WorkerPicker ref="picker" v-model="worker" @searching="workerSearching=$event" :workers="workers" :current-worker="workerDirectory.get(worker)" :disabled="!!record||busy"/><label>产品<select aria-label="产品" :value="product" @change="changeScope('product',$event)" :disabled="!!record" required><option value="" disabled>选择产品</option><optgroup v-for="c in boot?.categories.filter(c=>c.active)" :key="c.id" :label="c.name"><option v-for="p in boot?.products.filter(p=>p.active&&p.category_id===c.id)" :key="p.id" :value="p.id">{{p.name}}</option></optgroup></select></label></div>
     <div v-if="!record&&recentOptions.length" class="button-row recent-picks">最近录入<button v-for="w in recentOptions" :key="w.id" class="compact" type="button" @click="worker=w.id">{{w.name}} · {{w.code}}</button></div>
     <section v-if="rule&&mode!=='MOVE'" class="quantity-panel" @input="quantityEdited=true"><h3>{{mode==='ADD'?(target?'本次增加的工作量':'本次采摘量'):'本班组、本地块正确累计工作量'}}</h3><p class="muted">工资按整个时段的总量应用产品规则，班组数量不单独计薪。</p>
       <label v-if="rule.mode==='ALLOCATE'||rule.stages.some(s=>s.type==='WEIGHT')">重量单位<select aria-label="重量单位" :value="inputs.weightUnit" @change="changeUnit"><option value="kg">公斤</option><option value="jin">斤</option><option value="g">克</option></select></label>

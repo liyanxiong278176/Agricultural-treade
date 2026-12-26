@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import {computed,ref,watch,onMounted,onBeforeUnmount} from 'vue'
 import {api,online,reachable} from '../data'
-const props=withDefaults(defineProps<{rows?:any[];endpoint?:string;params?:Record<string,any>;searchLabel?:string;showSearch?:boolean;refreshKey?:any;scope?:string;loading?:boolean;failure?:string;emptyText?:string}>(),{rows:()=>[],params:()=>({}),searchLabel:'查询关键字',showSearch:true,scope:'数据列表',loading:false,failure:'',emptyText:'没有符合查询条件的数据。请调整或清除筛选。'})
+const props=withDefaults(defineProps<{rows?:any[];endpoint?:string;params?:Record<string,any>;searchLabel?:string;localMatch?:(row:any,query:string)=>boolean;showSearch?:boolean;refreshKey?:any;scope?:string;loading?:boolean;failure?:string;emptyText?:string}>(),{rows:()=>[],params:()=>({}),searchLabel:'查询关键字',showSearch:true,scope:'数据列表',loading:false,failure:'',emptyText:'没有符合查询条件的数据。请调整或清除筛选。'})
 const emit=defineEmits<{loaded:[result:any];filtered:[rows:any[]];reset:[];retry:[];loading:[value:boolean]}>()
 const query=ref(''),page=ref(1),size=ref(20),remote=ref<any[]>([]),total=ref(0),busy=ref(false),error=ref(''),fallback=ref(false)
 let generation=0,timer:ReturnType<typeof setTimeout>|undefined
-const filtered=computed(()=>props.rows.filter(row=>!query.value.trim()||JSON.stringify(row).toLocaleLowerCase().includes(query.value.trim().toLocaleLowerCase())))
+const filtered=computed(()=>props.rows.filter(row=>!query.value.trim()||(props.localMatch?props.localMatch(row,query.value):JSON.stringify(row).toLocaleLowerCase().includes(query.value.trim().toLocaleLowerCase()))))
 const local=computed(()=>!props.endpoint||!online.value||!reachable.value||fallback.value)
 const count=computed(()=>local.value?filtered.value.length:total.value)
 const pages=computed(()=>Math.max(1,Math.ceil(count.value/size.value)))

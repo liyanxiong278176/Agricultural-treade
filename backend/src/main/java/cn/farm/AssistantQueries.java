@@ -20,7 +20,7 @@ class AssistantQueries {
             "plots", "baskets", "users");
     private static final List<String> FILTERS = List.of("month", "date", "from", "to", "q", "page", "id",
             "plotId", "productId", "categoryId", "customerId", "workerId", "groupId",
-            "recordId", "settlementId", "status", "period", "action", "active", "deleted");
+            "recordId", "status", "period", "action", "active", "deleted");
     private static final ToolSpecification SPEC = specification();
 
     record Source(String page, String label, String scope, String kind, String month, String date,
@@ -50,16 +50,17 @@ class AssistantQueries {
                 .description("""
                         只读查询田间账本，可多次调用。每页最多 20 条，page 从 1 开始。
                         records 采摘明细、payroll 最新应发工资、plot_costs 地块人工成本，均需 month (YYYY-MM)。
-                        daily 每日核对需 date；payroll_report 正式工资表指定 id；print 每日核对打印快照指定 id。
+                        daily 每日核对需 date；print 每日核对打印快照指定 id。
                         farm 可指定 kind: plot 地块、lots 采收去向、delivery 送货、customer 客户、
                         receipt 收款、refund 退款、credit 抵扣、return 退货、loss 损耗、hold 暂停、
                         issues 核对事项、review 核对处理、accounts 当前客户货款。
                         种植、农事、施药、生产费用和完整经营成本管理已移除，不可查询或引导维护。采摘不需要种植批次；新采收来源按地块、产品、实际日期汇总。地块人工成本仅为采摘工资，不是利润。accounts 仅反映当前余额，不能按历史日期查询。
                         trace 采收去向追溯指定 id；catalog 的 kind: workers,categories,products,groups,plots,baskets,users；
                         baskets 是单个空筐的筐重；采摘总量现场填写，净重＝总量－筐重×筐数，不再维护毛重配置。
-                        rules 计费规则；history 的 kind: audit,history,prints,settlements,settlement-lines,payroll-reports。
-                        history 的单条记录更正需 recordId，结算明细需 settlementId，正式工资版本列表需 month。
-                        q 可筛名称或工号，支持日期的筛选使用 YYYY-MM-DD。需要精确筛选时先查询资料取得对应 ID。
+                        rules 计费规则；history 的 kind: audit,history,prints。
+                        history 的单条记录更正需 recordId。
+                        q 可筛名称。查询工人时 q 匹配姓名、工号、电话或当前默认班组名。records 和 daily 的 groupId 按实际作业班组筛选，catalog 工人列表和 payroll 的 groupId 按当前默认班组筛选，工资保留入选工人全月跨组金额。
+                        支持日期的筛选使用 YYYY-MM-DD。需要精确筛选时先查询资料取得对应 ID。
                         只问合计、排名时优先使用 view=summary，工资、地块人工成本、已登记成本销售和客户货款支持汇总。
                         只按返回的 summary 汇报全量合计；items 是本页明细。没有 summary 时不得把本页说成全量。
                         """).build();
@@ -120,8 +121,6 @@ class AssistantQueries {
         View view = switch (dataset) {
             case "records" -> new View("records", "采摘账本", "实际采摘日期", queries.records(options));
             case "payroll" -> new View("payroll", "月度工资", "当前有效采摘记录核算的应发工资", queries.wages(options));
-            case "payroll_report" -> new View("payroll", "月度工资核对表", "正式出表版本",
-                    queries.payroll.report(queries.required(options, "id")));
             case "plot_costs" -> plotCosts(options, actor);
             case "daily" -> new View("daily", "每日核对", "实际采摘日期", queries.day(options, actor));
             case "print" -> new View("daily", "每日核对打印快照", "历史打印版本",
@@ -190,9 +189,10 @@ class AssistantQueries {
     private View catalogView(String kind, Map<String,String> options, Actor actor) {
         if (!CATALOG_LISTS.contains(kind)) throw new Problem(400, "未知基础资料");
         if (!actor.admin() && Set.of("workers", "categories", "products", "groups", "plots").contains(kind)) {
+            if (kind.equals("workers")) return new View("records", "采摘参考资料", "当前账本参考资料",
+                    queries.catalog(kind, options, actor));
             // The recorder already receives this reference data from the authenticated ledger bootstrap.
             String table = switch (kind) {
-                case "workers" -> "worker";
                 case "categories" -> "category";
                 case "products" -> "product";
                 case "groups" -> "farm_group";
@@ -211,14 +211,13 @@ class AssistantQueries {
             case "audit" -> "audit";
             case "history" -> "records";
             case "prints" -> "daily";
-            case "settlements", "settlement-lines", "payroll-reports" -> "payroll";
             default -> throw new Problem(400, "未知历史资料");
         };
         String label = switch (page) {
             case "audit" -> "操作日志";
             case "records" -> "采摘更正历史";
             case "daily" -> "打印快照";
-            default -> "工资历史版本";
+            default -> throw new Problem(400, "未知历史资料");
         };
         var data = new LinkedHashMap<>(queries.history(kind, options, actor));
         if (kind.equals("audit") || kind.equals("history")) {

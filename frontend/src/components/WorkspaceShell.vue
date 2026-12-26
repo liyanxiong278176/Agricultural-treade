@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import MonthNav from './MonthNav.vue'
 import {computed,ref,onBeforeUnmount,onMounted} from 'vue'
 import {LayoutDashboard,NotebookPen,CloudUpload,Wallet,Boxes,ScrollText,LogOut,RefreshCw,Plus,Sun,Moon,Sprout,WifiOff,ChevronRight,Menu,MessageCircle,PanelLeft,CheckCheck,Settings2,ChevronDown,FileUp,ClipboardCheck,Ellipsis,MapPin,X,TriangleAlert,CloudOff} from 'lucide-vue-next'
 import {session,queue,online,reachable,syncing,syncError,conflictCount,localError,syncProgress} from '../data'
@@ -103,7 +104,7 @@ onBeforeUnmount(()=>{document.removeEventListener('pointerdown',outside);documen
     <slot name="banner"/>
     <main>
       <div v-if="['plots','imports','catalog'].includes(page)" class="workspace-controls">
-        <label class="month-control">账本月份<input :value="month" type="month" required @change="e=>{const m=(e.target as HTMLInputElement).value;if(m)emit('update:month',m)}"/></label>
+        <div class="month-control">账本月份<MonthNav :month="month" :disabled="loading" aria-label="账本月份" @select="emit('update:month',$event)"/></div>
       </div>
       <slot/>
     </main>

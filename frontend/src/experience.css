@@ -74,7 +74,7 @@
   .payroll-screen>.list-query>label{flex:1 1 calc(50% - 12px)}.payroll-screen>.list-query>.button-row{flex:1 1 100%}
   .payroll-summary{align-items:flex-start;flex-direction:column;gap:8px}
   .field-banner {min-height:0;padding:16px 18px}.field-banner h2{font-size:19px;margin:6px 0}.field-banner .overview-message>p{display:none}.overview-message>button{margin-top:10px}
-  .daily-print-area>h2{font-size:20px}.daily-print-area>p{font-size:13px}
+  .daily-review-area>h2{font-size:20px}.daily-review-area>p{font-size:13px}
 }
 @media print{.mobile-summary,.mobile-view-switch,.record-action-menu,.help-details{display:none!important}.responsive-data-table{display:block!important}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}

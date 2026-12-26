@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import DatePicker from './DatePicker.vue'
 import {computed,ref,onMounted,watch} from 'vue'
 import {boot,localDate,session} from '../data'
 import {farmRows as rows,farmDownloaded,farmError,loadFarm,saveFarm,farmPending,retryFarm,newFarmForm,nameOf,type FarmRow as Row} from '../farm'
@@ -169,7 +170,7 @@ async function output(sheet:Sheet,excel:boolean){
 <template v-if="tab==='accounts'&&customer"><button @click="statement('')">返回客户列表</button><h2>{{client(customer)}} · {{label(balance(customer))}}</h2></template>
 <input v-else v-model="search" type="search" :placeholder="tab==='lots'?'查找产品':tab==='delivery'?'查找客户、产品、单号':'查找客户'"/>
 <template v-if="tab==='delivery'||(tab==='accounts'&&customer)">
-<input type="date" v-model="from" aria-label="开始日期"/>至<input type="date" v-model="to" aria-label="结束日期" :min="from"/>
+<DatePicker v-model="from" label="开始日期" :max="to"/>至<DatePicker v-model="to" label="结束日期" :min="from"/>
 <button @click="from=to=''">全部日期</button></template>
 <template v-if="tab==='lots'">
 <select v-model="weight" aria-label="重量单位"><option value="jin">斤</option><option value="kg">公斤</option></select>
@@ -230,7 +231,7 @@ async function output(sheet:Sheet,excel:boolean){
 </template>
 <template v-else>
 <label v-if="['delivery','receipt','refund'].includes(kind)">客户<select v-model="form.customerId" required :disabled="!!original&&kind!=='delivery'"><option value="">选择客户</option><option v-for="r in clients.filter(r=>r.active!==false||r.id===form.customerId)" :value="r.id">{{r.name}}</option></select></label>
-<label>实际日期<input type="date" v-model="form.date" required :max="localDate()"/></label>
+<label>实际日期<DatePicker label="实际日期" v-model="form.date" required :max="localDate()"/></label>
 </template>
 <template v-if="kind==='stock'||kind==='loss'">
 <label>产品<select required v-model="form.productId"><option value="">选择产品</option><option v-for="p in products" :value="p.id">{{p.name}}</option></select>库存 {{stock(form.productId)}}</label>

@@ -20,7 +20,6 @@ public class ExpansionApi {
     @PostMapping("/imports/preview") public Object preview(@RequestBody CatalogImport.Upload upload,HttpServletRequest req){return imports.preview(upload,auth.actor(req));}
     @PostMapping("/imports/{id}/confirm") public Object commit(@PathVariable String id,HttpServletRequest req){return imports.commit(id,auth.actor(req));}
     @GetMapping("/daily/prints") public Object prints(@RequestParam LocalDate date,HttpServletRequest req){auth.actor(req);return prints.list(date);}
-    @PostMapping("/daily/prints") public Object print(@RequestBody PrintSnapshots.Capture capture,HttpServletRequest req){return prints.capture(capture,auth.actor(req));}
     @GetMapping("/daily/prints/{id}") public Object compare(@PathVariable String id,HttpServletRequest req){return prints.compare(id,auth.actor(req));}
     @GetMapping("/plot-costs") public Object costs(@RequestParam String month,HttpServletRequest req){auth.actor(req);return ledger.list(auth.actor(req),month).stream().filter(r->!flag(r.get("deleted"))).toList();}
 }

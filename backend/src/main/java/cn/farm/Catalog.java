@@ -8,6 +8,7 @@ import org.springframework.stereotype.Service;
 
 @Service
 public class Catalog {
+    static final String WORKERS = "(SELECT w.*,g.name AS group_name FROM worker w LEFT JOIN farm_group g ON g.id=w.group_id) workers";
     final Store db;final Pricing pricing;
     public Catalog(Store db,Pricing pricing){this.db=db;this.pricing=pricing;}
     public Rule rule(String product,LocalDate date){
@@ -17,7 +18,7 @@ public class Catalog {
     }
     public List<Map<String,Object>> rules(){return db.rows("SELECT r.*,u.display_name AS creator_name FROM price_rule r JOIN farm_user u ON u.id=r.created_by ORDER BY effective_date DESC,revision DESC");}
     public Map<String,Object> bootstrap(Actor a){
-        var workers=db.rows("SELECT * FROM worker ORDER BY code");var products=db.rows("SELECT * FROM product ORDER BY name");
+        var workers=db.rows("SELECT * FROM "+WORKERS+" ORDER BY code");var products=db.rows("SELECT * FROM product ORDER BY name");
         var result=new LinkedHashMap<String,Object>(Map.of("workers",workers,"categories",db.rows("SELECT * FROM category ORDER BY name"),"products",products,"rules",rules(),"groups",db.rows("SELECT * FROM farm_group ORDER BY name"),"baskets",db.rows("SELECT * FROM basket_type ORDER BY name"),"plots",db.rows("SELECT * FROM farm_plot ORDER BY name"),"today",LocalDate.now(ZoneId.of("Asia/Shanghai")).toString(),"user",a));
         result.put("farmState",db.one("SELECT * FROM farm_state WHERE id=1"));
         return result;
