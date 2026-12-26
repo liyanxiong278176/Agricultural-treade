@@ -14,8 +14,27 @@ import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 public class FarmApi {
     final FarmBusiness farm;final Auth auth;final DailyReview daily;final Payroll payroll;
     public FarmApi(FarmBusiness farm,Auth auth,DailyReview daily,Payroll payroll){this.farm=farm;this.auth=auth;this.daily=daily;this.payroll=payroll;}
+    @PostMapping("/sheet")
+    public ResponseEntity<byte[]> sheet(@RequestBody List<List<String>> rows,HttpServletRequest req)throws IOException{
+        auth.actor(req);
+        if(rows.size()>20000)throw new Problem(400,"请缩短导出日期范围");
+        try(var book=new XSSFWorkbook();var out=new ByteArrayOutputStream()){
+            var sheet=book.createSheet("销售经营");
+            int index=0;
+            for(var values:rows){
+                if(values.size()>16)throw new Problem(400,"列数超限");
+                var row=sheet.createRow(index++);
+                for(int i=0;i<values.size();i++){
+                    var cell=row.createCell(i);cell.setCellValue(values.get(i));
+                    if(index==1)sheet.setColumnWidth(i,256*(i==1?55:24));
+                }
+            }
+            book.write(out);
+            return ResponseEntity.ok().contentType(MediaType.APPLICATION_OCTET_STREAM).body(out.toByteArray());
+        }
+    }
     @PostMapping("/operate") public Object operate(@RequestBody Map<String,Object> body,HttpServletRequest req){return farm.command(body,auth.actor(req));}
-    List<Map<String,Object>> rows(String kind,Map<String,String> p,Actor actor){return switch(kind){case "plot"->farm.db.rows("SELECT * FROM farm_plot ORDER BY name,id");case "lots"->farm.lots();case "accounts"->farm.accounts();case "issues"->issues(actor);default->farm.documents(kind);};}
+    List<Map<String,Object>> rows(String kind,Map<String,String> p,Actor actor){return switch(kind){case "plot"->farm.db.rows("SELECT * FROM farm_plot ORDER BY name,id");case "lots"->farm.lots();case "inventory"->farm.inventory();case "accounts"->farm.accounts();case "issues"->issues(actor);default->farm.documents(kind);};}
     @SuppressWarnings("unchecked")
     List<Map<String,Object>> issues(Actor actor){
         var result=new ArrayList<>(farm.issues());
@@ -25,7 +44,7 @@ public class FarmApi {
         }
         for(var date:farm.db.rows("SELECT DISTINCT work_date FROM daily_signature")){
             var view=(Map<String,Object>)daily.day(java.time.LocalDate.parse(str(date,"work_date")),actor);
-            for(var worker:(List<Map<String,Object>>)view.get("workers"))if("RESIGN".equals(worker.get("status"))){var context=new LinkedHashMap<>(worker);context.remove("records");context.put("date",date.get("work_date"));result.add(farm.issue("RESIGN:"+worker.get("workerId")+":"+date.get("work_date"),"账目变化后需重新核对签字",context,false));}
+            for(var worker:(List<Map<String,Object>>)view.get("workers"))if("RESIGN".equals(worker.get("status"))){var context=new LinkedHashMap<>(worker);context.remove("records");context.put("date",date.get("work_date"));result.add(farm.issue("RESIGN:"+worker.get("workerId")+":"+date.get("work_date"),"账目变化后需重新核对",context,false));}
         }return result;
     }
     List<Map<String,Object>> relatedLots(Map<String,Object> row,Map<String,Map<String,Object>> lots){

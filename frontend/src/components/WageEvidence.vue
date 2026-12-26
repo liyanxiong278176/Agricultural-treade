@@ -2,6 +2,8 @@
 import {computed,ref,onMounted,onBeforeUnmount} from 'vue'
 import {api} from '../data'
 import {farmAmount} from '../farm'
+import {money,quantity} from '../ui'
+import {unitFactor} from '../entry'
 import DataList from './DataList.vue'
 const props=defineProps<{month?:string;workerId?:string;record?:any}>()
 const emit=defineEmits<{close:[]}>()
@@ -17,6 +19,26 @@ function after(h:any){return parse(h.after_json)||{}}
 function historyInput(h:any){return after(h).quantity_operation?.inputs||parse(after(h).inputs_json)||{}}
 const actions:Record<string,string>={CREATE:'新增',ADD:'增加数量',UPDATE:'更正',CORRECT:'更正',DELETE:'删除',RESTORE:'恢复',REPRICE:'重新计价',MOVE:'更正归属',ADD_QUANTITY:'增加采摘量',CORRECT_QUANTITY:'更正数量',MOVE_PLOT:'更正班组/地块'}
 function quantities(record:any){return record?.quote?.parts?.map((p:any)=>`${p.label}：${p.quantity} ${p.type==='PIECE'?'筐':'公斤'}`).join('；')||'—'}
+const view=ref(props.record?'依据':'日期')
+const breakdown=computed(()=>{
+ const byDay=view.value==='日期'
+ const group=new Map<string,{name:string;lines:any[];pieces:number;weight:number;cents:number}>()
+ for(const l of sortedLines.value){
+    const r=l.record,key=byDay?r.work_date:r.product_id
+    const row=group.get(key)||{name:byDay?r.work_date:r.product_name,lines:[] as any[],pieces:0,weight:0,cents:0}
+    row.lines.push(l)
+    row.cents+=Math.round(Number(l.amount)*100)
+    if(r.rule?.mode==='ALLOCATE'){
+      const input=inputs(r)
+      row.weight+=Number(input.totalWeight)/unitFactor(input.weightUnit)
+    }else for(const p of r.quote?.parts||[]){
+      if(p.type==='PIECE')row.pieces+=Number(p.quantity)
+      else row.weight+=Number(p.quantity)
+    }
+    group.set(key,row)
+ }
+ return [...group.values()]
+})
 function closeEvidence(){generation++;selected.value=null;history.value=[];historyError.value='';historyLoading.value=false}
 async function evidence(r:any){
   const current=++generation;selected.value=r;history.value=[];historyError.value='';historyLoading.value=true
@@ -35,16 +57,24 @@ onBeforeUnmount(()=>{disposed=true;generation++})
 </script>
 
 <template>
-  <div class="modal-shade" @click.self="emit('close')">
+  <div class="modal-shade side-sheet" @click.self="emit('close')">
     <section class="modal wage-modal" role="dialog" aria-modal="true" aria-labelledby="wage-evidence-title">
-      <div class="modal-head"><h2 id="wage-evidence-title">工资计算依据与变化</h2><button @click="emit('close')">关闭</button></div>
+      <div class="modal-head"><h2 id="wage-evidence-title">{{sortedLines[0]?.record?.worker_name}} · 工资计算依据与变化</h2><button @click="emit('close')">关闭</button></div>
       <p class="muted">按采摘日期倒序，同一天下午在上午之前。阶段金额先合计，每笔四舍五入到分，月工资为各笔金额之和。1 公斤＝2 斤＝1000 克。</p>
-      <DataList :rows="sortedLines" :loading="loading" :failure="error" scope="工资计算明细" search-label="工人、日期或产品" @retry="load" v-slot="{items}">
+      <div v-if="!record" class="segmented wage-views"><button v-for="tab in ['日期','产品','依据']" :key="tab" :aria-pressed="view===tab" @click="view=tab">{{tab==='依据'?'计算依据与变化':'按'+tab}}</button></div>
+      <template v-if="!record&&view!=='依据'&&!loading&&!error">
+        <details v-for="row in breakdown" :key="row.name" class="breakdown">
+          <summary>{{row.name}} · {{quantity(row.pieces)}} 筐 / {{quantity(row.weight)}} 公斤 <strong>{{money(row.cents/100)}}</strong></summary>
+          <button v-for="line in row.lines" :key="line.record.id" class="worker-line link-button" @click="evidence(line.record)">{{view==='日期'?line.record.product_name:line.record.work_date}} · {{line.record.period==='AM'?'上午':line.record.period==='FD'?'全天':'下午'}} · {{quantities(line.record)}} · {{money(line.amount)}} ›</button>
+        </details>
+        <p v-if="!breakdown.length" class="empty">本月没有该工人的有效采摘记录</p>
+      </template>
+      <DataList v-else :rows="sortedLines" :loading="loading" :failure="error" scope="工资计算明细" search-label="工人、日期或产品" @retry="load" v-slot="{items}">
         <div class="table-wrap evidence-table"><table>
           <caption class="sr-only">工资逐笔计算明细，按采摘日期和时段倒序</caption>
           <thead><tr><th>采摘日期 / 时段</th><th>工人 / 产品</th><th>采摘数量与计费单价</th><th class="numeric">本笔工资</th><th>适用计费规则</th><th>扣筐重依据</th><th>更正记录</th></tr></thead>
           <tbody><tr v-for="l in items" :key="l.record.id" :class="{'selected-evidence':selected?.id===l.record.id}">
-            <td>{{l.record.work_date}}<small>{{l.record.period==='AM'?'上午':'下午'}}</small></td>
+            <td>{{l.record.work_date}}<small>{{l.record.period==='AM'?'上午':l.record.period==='FD'?'全天':'下午'}}</small></td>
             <td><strong>{{l.record.worker_name}}</strong><small>{{l.record.product_name}}</small></td>
             <td><table class="stage-table"><thead><tr><th>阶段</th><th>计薪数量</th><th>单价</th><th>精确金额</th></tr></thead><tbody><tr v-for="(p,i) in l.record.quote?.parts" :key="i"><td>{{p.label}}</td><td>{{p.quantity}} {{p.type==='PIECE'?'筐':'公斤'}}</td><td>{{p.rate}} 元／{{p.type==='PIECE'?'筐':'公斤'}}</td><td>{{p.amount}} 元</td></tr></tbody></table><span v-if="!l.record.quote?.parts?.length">暂无计费明细</span></td>
             <td class="numeric"><strong>¥{{farmAmount(l.record.quote?.amount)}}</strong><template v-if="l.settled!==undefined"><small>旧核算确认 ¥{{farmAmount(l.settled)}}</small><small>差额 ¥{{farmAmount(l.delta)}}</small></template></td>
@@ -61,7 +91,7 @@ onBeforeUnmount(()=>{disposed=true;generation++})
     <div v-if="selected" class="modal-shade correction-shade" @click.self="closeEvidence">
       <section class="modal wage-modal evidence-history" role="dialog" aria-modal="true" aria-labelledby="correction-evidence-title">
         <div class="modal-head"><h2 id="correction-evidence-title">更正及扣筐重依据</h2><button aria-label="关闭" @click="closeEvidence">关闭</button></div>
-        <p>{{selected.worker_name}} · {{selected.work_date}} {{selected.period==='AM'?'上午':'下午'}} · {{selected.product_name}}</p>
+        <p>{{selected.worker_name}} · {{selected.work_date}} {{selected.period==='AM'?'上午':selected.period==='FD'?'全天':'下午'}} · {{selected.product_name}}</p>
         <p class="muted">按操作时间倒序排列。</p>
         <DataList :key="selected.id" :rows="sortedHistory" :show-search="false" :loading="historyLoading" :failure="historyError" scope="工资变更经过" empty-text="该笔记录暂无操作留痕。" @retry="evidence(selected)" v-slot="{items}">
           <div class="table-wrap history-table"><table><thead><tr><th>操作时间</th><th>操作人 / 行为</th><th>原因</th><th>更正前数量</th><th>更正后数量</th><th class="numeric">原金额</th><th class="numeric">新金额</th><th class="numeric">变化金额</th><th>扣筐重依据</th></tr></thead><tbody><tr v-for="h in items" :key="h.id">

@@ -1,74 +1,289 @@
 <script setup lang="ts">
-import {computed,ref,onMounted,onBeforeUnmount,watch,nextTick} from 'vue'
-import {api,boot,online,reachable,refresh,localDate,session} from '../data'
-import {farmRows,farmDownloaded,farmError,loadFarm,saveFarm,pendingFarm,retryFarm,newFarmForm,nameOf,farmAmount,type FarmRow} from '../farm'
-import {filterFarmRows} from '../farm-filter'
-import DataList from './DataList.vue'
-import BusinessDetails from './BusinessDetails.vue'
+import {computed,ref,onMounted,watch} from 'vue'
+import {boot,localDate,session} from '../data'
+import {farmRows as rows,farmDownloaded,farmError,loadFarm,saveFarm,farmPending,retryFarm,newFarmForm,nameOf,type FarmRow as Row} from '../farm'
+import {askAssistant,useDraft,askReason,money,refreshVersion} from '../ui'
+import {wholeMonth} from '../range'
 import type {AssistantSource} from '../assistant'
+import SalesOverview from './SalesOverview.vue'
 const props=defineProps<{month:string;source?:AssistantSource}>()
-const emit=defineEmits<{navigate:[page:string]}>()
-const tabs=[['lots','采收去向'],['delivery','送货销售'],['customer','客户资料'],['receipt','客户货款']]
-const target=props.source?.kind||''
-const firstTab=({accounts:'receipt',refund:'receipt',credit:'receipt',return:'delivery',loss:'lots',hold:'lots',review:'lots',issues:'lots',trace:'lots'} as Record<string,string>)[target]||target
-const tab=ref(tabs.some(([key])=>key===firstTab)?firstTab:'lots'),moneyKind=ref(['refund','credit'].includes(target)?target:'receipt'),tick=ref(0),error=ref(''),message=ref(''),busy=ref(false),q=ref(props.source?.search||''),from=ref(props.source?.from||''),to=ref(props.source?.to||''),customerFilter=ref(''),plotFilter=ref(''),productFilter=ref('')
-const editing=ref<string|null>(null),original=ref<FarmRow|undefined>(),form=ref<FarmRow>({}),why=ref(''),detail=ref<FarmRow|null>(null),printRows=ref<FarmRow[]|null>(null),hasPending=ref(!!pendingFarm()),manualAlloc=ref(false)
-const kind=computed(()=>tab.value==='receipt'?moneyKind.value:tab.value)
-const title=computed(()=>tabs.find(t=>t[0]===tab.value)?.[1]||'农场业务')
-const dated=computed(()=>!['customer','accounts'].includes(kind.value))
-const filters=computed(()=>({q:q.value,from:dated.value?from.value:'',to:dated.value?to.value:'',customerId:customerFilter.value,plotId:plotFilter.value,productId:productFilter.value}))
-const rows=computed(()=>filterFarmRows(kind.value,farmRows.value[kind.value]||[],filters.value,{...farmRows.value,plot:boot.value?.plots||[],product:boot.value?.products||[]}))
-const customers=computed(()=>farmRows.value.customer||[]),lots=computed(()=>farmRows.value.lots||[]),delivery=computed(()=>(farmRows.value.delivery||[]).find(d=>d.id===form.value.deliveryId))
-const customerAccount=computed(()=>(farmRows.value.accounts||[]).find(d=>d.customerId===form.value.customerId))
-function lotName(id:string){const l=lots.value.find(l=>l.id===id);return l?`${l.date} · ${l.sourceName}`:id}
-function plotName(id:string){return boot.value?.plots?.find(p=>p.id===id)?.name||'—'}
-function productName(id:string){return boot.value?.products?.find(p=>p.id===id)?.name||'—'}
-function switchTab(key:string){tab.value=key;q.value='';from.value='';to.value='';customerFilter.value='';plotFilter.value='';productFilter.value='';detail.value=null}
-async function reload(){error.value='';try{if(online.value)await refresh(props.month);await loadFarm();tick.value++}catch(e){error.value=(e as Error).message}finally{hasPending.value=!!pendingFarm()}}
-function create(k=kind.value,row?:FarmRow){if(!online.value||!reachable.value){error.value='此操作需要联网';return}editing.value=k;original.value=row;form.value=row?JSON.parse(JSON.stringify(row)):newFarmForm(k);why.value='';error.value='';manualAlloc.value=row?.allocationMode==='MANUAL'}
-function addLine(){form.value.lines.push({lineId:crypto.randomUUID(),lotId:'',stockUnit:'kg',stockQty:'',saleUnit:'kg',saleQty:'',price:''})}
-function syncQuantity(line:FarmRow){if(line.stockUnit===line.saleUnit)line.saleQty=line.stockQty;else if(line.stockUnit==='kg'&&line.saleUnit==='jin')line.saleQty=String(Number(line.stockQty)*2)}
-function returnLines(){form.value.lines=(delivery.value?.lines||[]).map((l:FarmRow)=>({lineId:l.lineId,quantity:'',disposition:'PENDING'}))}
-function allocationToggle(){form.value.allocations=manualAlloc.value?(customerAccount.value?.orders||[]).filter((o:FarmRow)=>!o.pending&&Number(o.unpaid)>0).map((o:FarmRow)=>({deliveryId:o.id,amount:''})):[]}
-async function save(){if(!editing.value)return;busy.value=true;error.value='';try{const body=JSON.parse(JSON.stringify(form.value));if(editing.value==='return')body.lines=body.lines.filter((l:FarmRow)=>Number(l.quantity)>0);if(['receipt','credit'].includes(editing.value)){body.allocations=manualAlloc.value?(body.allocations||[]).filter((a:FarmRow)=>Number(a.amount)>0):[];body.allocationMode=manualAlloc.value?'MANUAL':'AUTO'}await saveFarm(editing.value,body,original.value,why.value);editing.value=null;message.value='已保存，相关数量与账目已更新';await reload();await refresh(props.month)}catch(e){error.value=(e as Error).message;hasPending.value=!!pendingFarm()}finally{busy.value=false}}
-async function confirmPending(){busy.value=true;try{const result:any=await retryFarm();if(result?.plot)await refresh(props.month);editing.value=null;farmError.value='';await reload();message.value='上笔提交已确认'}catch(e){error.value=(e as Error).message;if(e instanceof Error&&e.message.includes('重置'))localStorage.removeItem('farm-command:'+session.value?.user.id)}finally{busy.value=false;hasPending.value=!!pendingFarm()}}
-async function voidRow(row:FarmRow,businessKind=kind.value){const reason=window.prompt('整笔实际未发生才可作废。请填写原因');if(!reason)return;try{await saveFarm(businessKind,{...row,void:true},row,reason);await reload()}catch(e){error.value=(e as Error).message}}
-async function hold(row:FarmRow){const old=(farmRows.value.hold||[]).find(h=>h.lotId===row.id);const reason=window.prompt(row.paused?'核实处理结果及恢复原因':'暂停送货原因');if(!reason)return;try{await saveFarm('hold',{lotId:row.id,paused:!row.paused,reason,resolution:row.paused?reason:''},old,reason);await reload()}catch(e){error.value=(e as Error).message}}
-async function trace(row:FarmRow){try{detail.value=await api('/farm/trace?'+new URLSearchParams({lotId:row.id}))}catch(e){error.value=(e as Error).message}}
-async function account(row:FarmRow){detail.value=(farmRows.value.accounts||[]).find(a=>a.customerId===row.id)||row}
-async function exportExcel(){try{const res=await fetch('/api/farm/export/'+kind.value+'?'+new URLSearchParams(filters.value),{headers:{Authorization:'Bearer '+session.value?.token}});if(!res.ok)throw new Error((await res.json()).message);const url=URL.createObjectURL(await res.blob()),a=document.createElement('a');a.href=url;a.download=title.value+'.xlsx';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}catch(e){error.value=(e as Error).message}}
-async function print(){if(!online.value){error.value='打印需要联网取得全部匹配数据';return}try{printRows.value=await api('/farm/all/'+kind.value+'?'+new URLSearchParams(filters.value));await nextTick();window.print()}catch(e){error.value=(e as Error).message}}
-function onReset(){farmRows.value={};farmDownloaded.value='';editing.value=null;detail.value=null;void reload()}
-watch(moneyKind,()=>{q.value='';tick.value++})
-onMounted(()=>{void reload();window.addEventListener('farm-reset',onReset)})
-onBeforeUnmount(()=>window.removeEventListener('farm-reset',onReset))
+const tabs:Record<string,string>={overview:'经营概览',lots:'产品库存',delivery:'送货销售',accounts:'客户货款',customer:'客户资料'}
+const titles:Record<string,string>={customer:'客户资料',delivery:'送货单',receipt:'收款',refund:'退款',loss:'损耗',stock:'库存调整',return:'退货'}
+const tab=ref('overview'),search=ref(''),from=ref(''),to=ref(''),customer=ref(''),product=ref(''),filter=ref('全部客户'),range=ref(wholeMonth(props.month))
+const error=ref(''),notice=ref(''),busy=ref(false),weight=ref('jin')
+const kind=ref(''),form=ref<Row>({}),original=ref<Row>(),why=ref('')
+const edits=useDraft(()=>[form.value,why.value],()=>!!kind.value)
+const clients=computed(()=>rows.value.customer||[])
+const products=computed(()=>boot.value?.products||[])
+const list=(key:string):Row[]=>rows.value[key]||[]
+const active=(key:string)=>list(key).filter(r=>!r.void)
+const client=(id:string)=>nameOf('customer',id)
+const item=(id:string)=>products.value.find(p=>p.id===id)?.name||'—'
+const pid=(l:Row)=>l.productId||list('lots').find(r=>r.id===l.lotId)?.productId||''
+const unit=(u:string)=>u==='piece'?'筐':u==='jin'?'斤':'公斤'
+const round=(n:number)=>Math.round(n*1e6)/1e6
+const amount=(r:Row)=>r.lines.reduce((s:number,l:Row)=>s+Number(l.amount||0),0)
+const estimate=computed(()=>form.value.lines?.reduce((s:number,l:Row)=>s+Math.round(Number(l.price)*Number(l.saleQty)*100||0),0)/100||0)
+function pair(r:Row,key=''){
+ const kg=Number(r[key+'kg']),pieces=Number(r[key+'piece'])
+ return [kg?round(kg*(weight.value==='jin'?2:1))+unit(weight.value):'',pieces?round(pieces)+'筐':''].filter(Boolean).join(' / ')||'0'
+}
+const stock=(id:string)=>pair(list('inventory').find(r=>r.id===id)||{})
+const account=(id:string)=>list('accounts').find(r=>r.customerId===id)||{}
+const balance=(id:string)=>Number(account(id).unpaid||0)-Number(account(id).over||0)
+function label(v:number){return Math.abs(v)<0.005?'已结清':(v<0?'预付 ':'欠款 ')+money(Math.abs(v))}
+const match=(s:string)=>s.toLowerCase().includes(search.value.trim().toLowerCase())
+const within=(d:string)=>(!from.value||d>=from.value)&&(!to.value||d<=to.value)
+const accounts=computed(()=>list('accounts').filter(a=>match(a.name)&&(
+ filter.value==='全部客户'||filter.value===(a.unpaid>0?'有欠款':a.over>0?'有预付':'已结清')
+)).sort((a,b)=>b.unpaid-a.unpaid))
+const todayPaid=computed(()=>active('receipt').filter(r=>r.date===localDate()).reduce((s,r)=>s+Number(r.amount),0))
+const total=(k:string)=>list('accounts').reduce((s,a)=>s+Number(a[k]),0)
+function open(key:string,date='',id=''){
+ tab.value=key==='receipt'||key==='refund'||key==='credit'?'accounts':key==='return'?'delivery':tabs[key]?key:'lots'
+ search.value='';customer.value='';product.value=id;filter.value='全部客户'
+ from.value=date;to.value=date;notice.value='';error.value=''
+}
+function statement(id:string){open('accounts');customer.value=id}
+function overviewLink(key:string,date?:string,id?:string){
+ open(key,date,id)
+ if(!date&&key==='delivery'){from.value=range.value.from;to.value=range.value.to}
+}
+async function reload(){
+ try{await loadFarm();farmError.value=''}catch(e){error.value=(e as Error).message}
+}
+onMounted(()=>{
+ const src=props.source
+ if(src?.kind){open(src.kind);search.value=src.search||'';customer.value=src.customerId||'';from.value=src.from||'';to.value=src.to||''}
+ void reload()
+})
+watch(refreshVersion,reload)
+function addLine(){form.value.lines.push({lineId:crypto.randomUUID(),productId:'',stockUnit:'kg',saleUnit:weight.value,price:'',saleQty:'',stockQty:''})}
+function choose(l:Row){
+ const inv=list('inventory').find(r=>r.id===l.productId)
+ l.stockUnit=inv?.piece&&!inv.kg?'piece':'kg'
+ l.saleUnit=l.stockUnit==='piece'?'piece':weight.value
+}
+const cross=(l:Row)=>(l.stockUnit==='piece')!==(l.saleUnit==='piece')
+function start(k:string,id='',old?:Row){
+ original.value=old;why.value='';error.value='';notice.value=''
+ const r:Row=old?JSON.parse(JSON.stringify(old)):{...newFarmForm(k),date:localDate(),customerId:id,productId:'',type:'opening',stockUnit:weight.value,method:'微信'}
+ form.value=r
+ if(k==='customer'){r.active??=true;r.opening??=0;r.openingType??='debt'}
+ if(k==='delivery'){
+  if(!old){r.lines=[];addLine();r.collected=0}
+  for(const l of r.lines){l.productId=pid(l);l.price??=''}
+ }
+ if(k==='return'&&old)for(const l of r.lines)l.productId=pid(l)
+ if(k==='return'&&!old){r.deliveryId=id;r.lines=[];returnLines()}
+ if(k==='loss'||k==='stock'){r.productId=old?pid(r):id;if(!old)r.stockUnit=weight.value}
+ kind.value=k;edits.remember()
+}
+const source=computed(()=>list('delivery').find(d=>d.id===form.value.deliveryId))
+function returnLines(){form.value.lines=source.value?.lines.map((l:Row)=>({lineId:l.lineId,productId:pid(l),stockUnit:l.stockUnit,quantity:'',disposition:'GOOD'}))||[]}
+async function close(){if(!busy.value&&await edits.canClose()){kind.value='';error.value=''}}
+async function commit(k:string,data:Row,old?:Row,reason='',print=false){
+ if(busy.value)return
+ busy.value=true;error.value=''
+ try{
+  const result:any=await saveFarm(k,data,old,reason)
+  kind.value='';notice.value=titles[k]+'已保存';await reload()
+  if(print&&result?.document)await output(ticket(result.document),false)
+ }catch(e){error.value=(e as Error).message}finally{busy.value=false}
+}
+function submit(print=false){
+ const r=JSON.parse(JSON.stringify(form.value))
+ if(kind.value==='delivery')for(const l of r.lines){
+  if(!cross(l))l.stockQty=l.saleUnit==='jin'?round(Number(l.saleQty)/2):Number(l.saleQty)
+  if(l.price==='')l.price=null
+ }
+ if(kind.value==='return'){r.lines=r.lines.filter((l:Row)=>Number(l.quantity)>0);if(!original.value||r.automatic)r.amount=null}
+ if(['stock','loss'].includes(kind.value)&&r.stockUnit==='jin'){r.stockUnit='kg';r.quantity=round(r.quantity/2)}
+ void commit(kind.value,r,original.value,why.value,print)
+}
+async function cancel(k:string,r:Row){
+ const reason=await askReason({title:'作废这笔'+titles[k]+'？',detail:'仅用于误录。已收到的钱需要单独核对，作废送货不会撤销收款。',action:'作废误录'})
+ if(reason)await commit(k,{void:true},r,reason)
+}
+async function retry(){
+ try{await retryFarm();kind.value='';farmError.value='';notice.value='已确认上次提交'}catch(e){error.value=(e as Error).message}
+}
+function lastReceipt(id:string){
+ return active('receipt').filter(r=>r.customerId===id).map(r=>r.date).sort().at(-1)||'—'
+}
+const flows=computed(()=>{
+ const id=customer.value
+ let cents=Math.round(Number(account(id).opening||0)*100)
+ const events:{k:string,r:Row,detail:string,change:number}[]=[]
+ for(const k of ['delivery','return','receipt','refund'])for(const r of active(k)){
+  if(r.customerId!==id)continue
+  const v=k==='delivery'?amount(r):Number(r.amount||0)
+  const detail=k==='delivery'?summary(r):k==='return'?r.lines.map((l:Row)=>item(pid(l))+l.quantity+unit(l.stockUnit)).join('、'):r.method
+  events.push({k,r,detail,change:Math.round(v*100)*(['receipt','return'].includes(k)?-1:1)})
+ }
+ events.sort((a,b)=>a.r.date.localeCompare(b.r.date)||String(a.r.createdAt||'').localeCompare(String(b.r.createdAt||'')))
+ let opening=cents
+ const lines=events.filter(e=>{
+  if(from.value&&e.r.date<from.value)opening+=e.change
+  return within(e.r.date)
+ }).map(e=>{opening+=e.change;return {...e,balance:opening/100}})
+ return {lines,closing:opening/100,initial:(opening-lines.reduce((s,e)=>s+e.change,0))/100}
+})
+function summary(d:Row){return d.lines.map((l:Row)=>item(pid(l))+' '+l.saleQty+unit(l.saleUnit)+(l.price==null?'（待定价）':' × '+l.price+'元')).join('、')}
+const deliveries=computed(()=>list('delivery').filter(d=>within(d.date)&&(!customer.value||customer.value===d.customerId)&&(!product.value||d.lines.some((l:Row)=>pid(l)===product.value))&&match(client(d.customerId)+summary(d)+d.code)).sort((a,b)=>b.date.localeCompare(a.date)))
+const destinations=computed(()=>deliveries.value.filter(d=>!d.void).flatMap(d=>d.lines.filter((l:Row)=>pid(l)===product.value).map((l:Row)=>({d,l}))))
+type Sheet=(string|number)[][]
+function ticket(d:Row):Sheet{
+ return [['送货单',client(d.customerId),d.date,d.code],['产品','数量','单位','单价（元）','金额（元）'],...d.lines.map((l:Row)=>[item(pid(l)),l.saleQty,unit(l.saleUnit),l.price??'待定价',l.amount??'待定价']),['已定价合计',money(amount(d))],['备注',d.note||''],['客户签收','__________________']]
+}
+const bill=computed<Sheet>(()=>[['客户对账单',client(customer.value),from.value||'期初',to.value||localDate()],['期初余额',label(flows.value.initial)],['日期','内容','业务','余额变化（元）','余额'],...flows.value.lines.map(e=>[e.r.date,e.detail,titles[e.k],e.change/100,label(e.balance)]),['期末余额',label(flows.value.closing)]])
+async function output(sheet:Sheet,excel:boolean){
+ try{
+  if(excel){
+   const res=await fetch('/api/farm/sheet',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+session.value?.token},body:JSON.stringify(sheet)})
+   if(!res.ok)throw new Error('导出失败，请检查连接或缩短日期范围')
+   const url=URL.createObjectURL(await res.blob()),a=document.createElement('a')
+   a.href=url;a.download=sheet[0].slice(0,2).join('-')+'.xlsx';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)
+  }else{
+   const frame=document.createElement('iframe');frame.style.cssText='position:fixed;left:-10000px;width:800px'
+   document.body.append(frame)
+   const doc=frame.contentDocument!,table=doc.createElement('table')
+   table.style.cssText='width:100%;border-collapse:collapse;font:14px sans-serif'
+   for(const line of sheet){const tr=table.insertRow();for(const value of line){const cell=tr.insertCell();cell.textContent=String(value);cell.style.cssText='border:1px solid #888;padding:10px;overflow-wrap:anywhere'}}
+   doc.body.append(table);frame.contentWindow!.print();setTimeout(()=>frame.remove(),60000)
+  }
+ }catch(e){error.value=(e as Error).message}
+}
 </script>
-<template><div class="farm-business"><div class="page-intro no-print"><div><p class="eyebrow">采摘自动归集 · 送货有去向 · 货款可核对</p><h1>销售经营</h1><p class="muted">{{farmDownloaded?'本机数据下载时间：'+farmDownloaded:'联网加载业务资料'}}。离线仅可查询已下载范围。</p></div><button @click="reload" :disabled="busy">刷新业务资料</button></div>
-<nav class="farm-tabs no-print" aria-label="销售经营功能"><button v-for="t in tabs" :key="t[0]" :class="{primary:tab===t[0]}" @click="switchTab(t[0]!)">{{t[1]}}</button></nav>
-<p v-if="error||farmError" class="notice danger no-print" role="alert">{{error||farmError}}</p><p v-if="message" class="notice no-print" role="status">{{message}}</p>
-<p v-if="hasPending" class="notice no-print">上笔提交结果尚未确认。<button @click="confirmPending" :disabled="busy">确认上笔提交</button></p>
-<div class="button-row no-print"><h2>{{title}}</h2><template v-if="tab==='receipt'"><select v-model="moneyKind" aria-label="货款记录类型"><option value="receipt">实际收款</option><option value="refund">实际退款</option><option value="credit">多收抵货款</option><option value="accounts">客户对账</option></select></template>
-<button v-if="!['lots','accounts'].includes(kind)" class="primary" @click="create()">新增{{tab==='receipt'?moneyKind==='refund'?'退款':moneyKind==='credit'?'抵扣':'收款':title}}</button>
-<template v-if="tab==='lots'"><button @click="create('return')">登记退货</button><button @click="create('loss')">登记损耗</button></template><button @click="exportExcel" :disabled="!online">导出Excel</button><button v-if="tab!=='lots'" @click="print" :disabled="!online">打印全部匹配数据</button></div>
-<p v-if="kind==='accounts'" class="notice">客户账为累计账款；按日期查看收款、退款等明细，请切换对应记录类型。</p>
-<div class="list-query no-print"><label>查询关键字<input v-model="q" placeholder="输入名称或编号"/></label><label v-if="dated">开始日期<input v-model="from" type="date"/></label><label v-if="dated">结束日期<input v-model="to" type="date"/></label><label v-if="!['customer','receipt','refund','credit','accounts'].includes(kind)">地块<select v-model="plotFilter"><option value="">全部</option><option v-for="b in boot?.plots" :key="b.id" :value="b.id">{{b.name}}</option></select></label><label v-if="!['customer','receipt','refund','credit','accounts'].includes(kind)">产品<select v-model="productFilter"><option value="">全部</option><option v-for="p in boot?.products" :key="p.id" :value="p.id">{{p.name}}</option></select></label><label>客户<select aria-label="客户" v-model="customerFilter"><option value="">全部</option><option v-for="c in customers" :key="c.id" :value="c.id">{{c.name}} · {{c.code}}</option></select></label><button @click="tick++">查询</button><button @click="q='';from='';to='';customerFilter='';plotFilter='';productFilter=''">重置</button></div>
-<DataList :key="kind" :endpoint="'/farm/list/'+kind" :params="filters" :rows="rows" :refresh-key="tick" :show-search="false" :scope="title" v-slot="{items}"><section class="panel table-wrap"><table><thead><tr><th>名称／编号</th><th>日期／来源</th><th>数量／金额／状态</th><th class="no-print">操作</th></tr></thead><tbody><tr v-for="r in items" :key="r.id||r.customerId" :class="{deleted:r.void}"><td><strong>{{r.name||r.sourceName||r.title||r.code||nameOf('customer',r.customerId)||title}}</strong><small v-if="r.customerName">{{r.customerName}}</small><small v-if="r.plotId">{{plotName(r.plotId)}} · {{productName(r.productId)}}</small></td><td>{{r.date||r.start||'—'}}<small v-if="r.end">结束：{{r.end}}</small><small v-if="r.type">{{r.type}} · {{r.operator}}</small></td><td><template v-if="kind==='lots'">剩余 {{r.kg}} 公斤／{{r.piece}} 筐 <span v-if="r.shortage||r.paused" class="tag error">暂停，需核对</span></template><template v-else-if="kind==='accounts'">未收 ¥{{farmAmount(r.unpaid)}}<br/>多收待处理 ¥{{farmAmount(r.over)}}<small>待核对收款 ¥{{farmAmount(r.pendingReceipt)}} · 待定价 {{r.pendingOrders}} 单</small></template><template v-else-if="kind==='delivery'">{{r.lines.some((l:FarmRow)=>l.amount===null)?'有待定价明细':'应收 ¥'+farmAmount(r.lines.reduce((s:number,l:FarmRow)=>s+Number(l.amount||0),0))}}</template><template v-else-if="r.amount!==undefined">¥{{farmAmount(r.amount)}} {{r.pending?'待核对':''}}</template><template v-else>{{r.description||r.note||'查看明细'}}</template><small v-if="r.void">已作废</small></td><td class="no-print"><div class="button-row"><button @click="detail=r">明细</button><button v-if="!['lots','accounts'].includes(kind)" :disabled="!online||r.void" @click="create(kind,r)">{{kind==='receipt'&&r.pending?'核对收款':'修改'}}</button><button v-if="kind==='customer'" @click="account(r)">查看客户账</button><template v-if="kind==='lots'"><button @click="trace(r)" :disabled="!online">追查去向</button><button @click="hold(r)" :disabled="!online">{{r.paused?'恢复送货':'暂停送货'}}</button></template><button v-if="['delivery','return','loss','receipt','refund','credit'].includes(kind)&&!r.void&&!r.activityId" @click="voidRow(r)" :disabled="!online">作废误录</button></div></td></tr></tbody></table></section></DataList>
-<div v-if="tab==='lots'" class="two-column"><section class="panel"><h3>退货记录</h3><DataList endpoint="/farm/list/return" :refresh-key="tick" :rows="farmRows.return" scope="退货记录" v-slot="{items}"><div v-for="r in items" :key="r.id" class="list-row"><span>{{r.date}} · {{r.reason}} {{r.void?'已作废':''}}</span><button @click="create('return',r)" :disabled="!online||r.void">核对／更正</button><button v-if="!r.void" @click="voidRow(r,'return')" :disabled="!online">作废误录</button></div></DataList></section><section class="panel"><h3>损耗记录</h3><DataList endpoint="/farm/list/loss" :refresh-key="tick" :rows="farmRows.loss" scope="损耗记录" v-slot="{items}"><div v-for="r in items" :key="r.id" class="list-row"><span>{{r.date}} · {{r.quantity}}{{r.stockUnit==='kg'?'公斤':'筐'}} · {{r.reason}} {{r.void?'已作废':''}}</span><button @click="create('loss',r)" :disabled="!online||r.void">更正</button><button v-if="!r.void" @click="voidRow(r,'loss')" :disabled="!online">作废误录</button></div></DataList></section></div>
-
-<div v-if="editing" class="modal-shade no-print"><section class="modal wide-modal" role="dialog" aria-modal="true" aria-label="农场业务登记"><div class="modal-head"><h2>{{original?'更正':'新增'}}{{({customer:'客户',delivery:'送货销售',return:'退货',loss:'损耗',receipt:'实际收款',refund:'实际退款',credit:'多收抵扣'} as Record<string,string>)[editing]}}</h2><button @click="editing=null" aria-label="关闭">关闭</button></div><p v-if="error" class="notice danger" role="alert">{{error}}</p><form @submit.prevent="save"><fieldset :disabled="busy||hasPending" class="farm-form"><div class="form-grid">
-<template v-if="editing==='customer'"><label>客户名称<input v-model="form.name" required maxlength="80"/></label><label>联系人<input v-model="form.contact"/></label><label>电话<input v-model="form.phone"/></label><label>收货地址<input v-model="form.address"/></label><label>备注<input v-model="form.note"/></label><label class="check-label"><input v-model="form.active" type="checkbox"/>启用</label></template>
-<template v-if="['delivery','receipt','refund','credit'].includes(editing)"><label>客户<select aria-label="客户" v-model="form.customerId" required @change="form.allocations=[];manualAlloc=false"><option value="">请选择</option><option v-for="c in customers.filter(c=>c.active!==false)" :key="c.id" :value="c.id">{{c.name}} · {{c.code}}</option></select></label><label>实际日期<input v-model="form.date" type="date" :max="localDate()" required/></label></template>
-<template v-if="['receipt','refund','credit'].includes(editing)"><label>本次实际金额（元）<input v-model="form.amount" type="number" min="0.01" step="0.01" required/></label><label v-if="editing!=='credit'">实际收退款方式<select aria-label="实际收退款方式" v-model="form.method"><option v-for="m in ['现金','微信','支付宝','银行转账','其他']" :key="m">{{m}}</option></select></label><label v-if="editing==='receipt'" class="check-label"><input v-model="form.pending" type="checkbox" @change="form.allocations=[];manualAlloc=false"/>价格未确定，收款待核对</label><label>说明／原因<input v-model="form.reason" :required="editing!=='receipt'"/></label></template>
-<template v-if="editing==='return'"><label>原送货单<select aria-label="原送货单" v-model="form.deliveryId" required @change="returnLines"><option value="">请选择</option><option v-for="d in farmRows.delivery?.filter(d=>!d.void)" :key="d.id" :value="d.id">{{d.date}} · {{nameOf('customer',d.customerId)}} · {{d.code}}</option></select></label><label>退回日期<input v-model="form.date" type="date" :max="localDate()" required/></label><label>退货原因<input v-model="form.reason" required/></label><label>协商退货金额（元，留空按原价计算）<input v-model="form.amount" type="number" min="0" step="0.01"/></label></template>
-<template v-if="editing==='loss'"><label>采收批次<select aria-label="采收批次" v-model="form.lotId" required><option value="">请选择</option><option v-for="l in lots" :key="l.id" :value="l.id">{{lotName(l.id)}}</option></select></label><label>实际日期<input v-model="form.date" type="date" :max="localDate()" required/></label><label>损耗数量<input v-model="form.quantity" type="number" min="0.000001" step="any" required/></label><label>实际单位<select aria-label="实际单位" v-model="form.stockUnit"><option value="kg">公斤</option><option value="piece">筐</option></select></label><label>损耗原因<input v-model="form.reason" required/></label></template>
+<template>
+<section class="farm-business">
+<header class="page-intro"><div><h1>销售经营</h1><small>上次更新 {{farmDownloaded||'正在加载…'}}</small></div>
+<div class="button-row"><button @click="askAssistant(['销售经营',tabs[tab],search])">询问经营助手</button><button @click="reload">刷新业务资料</button></div></header>
+<nav class="farm-tabs"><button v-for="(name,k) in tabs" :class="{primary:tab===k}" @click="open(String(k))">{{name}}</button></nav>
+<p v-if="error||farmError" role="alert" class="notice danger">{{error||farmError}}</p><p v-if="notice" class="notice success">{{notice}}</p>
+<p v-if="farmPending" class="notice"><button @click="retry">确认上笔提交</button></p>
+<template v-if="rows.inventory">
+<SalesOverview v-if="tab==='overview'" v-model="range" @create="start" @open="overviewLink" @detail="d=>{open('delivery');search=d.code}" @account="a=>statement(a.id)"/>
+<template v-else>
+<div class="button-row tools">
+<template v-if="tab==='accounts'&&customer"><button @click="statement('')">返回客户列表</button><h2>{{client(customer)}} · {{label(balance(customer))}}</h2></template>
+<input v-else v-model="search" type="search" :placeholder="tab==='lots'?'查找产品':tab==='delivery'?'查找客户、产品、单号':'查找客户'"/>
+<template v-if="tab==='delivery'||(tab==='accounts'&&customer)">
+<input type="date" v-model="from" aria-label="开始日期"/>至<input type="date" v-model="to" aria-label="结束日期" :min="from"/>
+<button @click="from=to=''">全部日期</button></template>
+<template v-if="tab==='lots'">
+<select v-model="weight" aria-label="重量单位"><option value="jin">斤</option><option value="kg">公斤</option></select>
+<button @click="start('stock',product)">期初库存 / 盘点</button><button @click="start('loss',product)">登记损耗</button>
+</template>
+<template v-if="tab==='delivery'"><select v-model="product" aria-label="产品"><option value="">全部产品</option><option v-for="p in products" :value="p.id">{{p.name}}</option></select>
+<button class="primary" @click="start('delivery')">＋ 新增送货</button></template>
+<button v-if="tab==='customer'" class="primary" @click="start('customer')">＋ 新增客户</button>
+<template v-if="tab==='accounts'"><button class="primary" @click="start('receipt',customer)">登记收款</button>
+<button @click="start('refund',customer)">退款</button>
+<template v-if="customer"><button @click="output(bill,false)">打印对账单</button><button @click="output(bill,true)">导出 Excel</button></template></template>
 </div>
-<template v-if="editing==='delivery'"><h3>来源与销售明细</h3><p class="muted">实际取走数量用于扣减余量；销售数量按真实称重或筐数填写。单价留空为待定价。</p><div v-for="(l,i) in form.lines" :key="l.lineId" class="farm-line form-grid"><label>采收批次<select aria-label="采收批次" v-model="l.lotId" required><option value="">请选择</option><option v-for="lot in lots" :key="lot.id" :value="lot.id">{{lotName(lot.id)}} · 剩{{lot.kg}}公斤／{{lot.piece}}筐 {{lot.paused||lot.shortage?'（暂停）':''}}</option></select></label><label>实际取走数量<input v-model="l.stockQty" type="number" min="0.000001" step="any" required @input="syncQuantity(l)"/></label><label>扣减原批次单位<select aria-label="扣减原批次单位" v-model="l.stockUnit" @change="syncQuantity(l)"><option value="kg">公斤</option><option value="piece">筐</option></select></label><label>销售计价数量<input v-model="l.saleQty" type="number" min="0.000001" step="any" required/></label><label>销售单位<select aria-label="销售单位" v-model="l.saleUnit" @change="syncQuantity(l)"><option value="kg">公斤</option><option value="jin">斤</option><option value="piece">筐</option></select></label><label>该单位销售单价（可后补）<input v-model="l.price" type="number" min="0" step="0.0001" placeholder="留空待定价"/></label><button v-if="form.lines.length>1" type="button" @click="form.lines.splice(i,1)">移除此项</button></div><button type="button" @click="addLine">添加批次明细</button></template>
-<template v-if="editing==='return'"><div v-for="(l,i) in form.lines" :key="l.lineId" class="farm-line form-grid"><strong>{{lotName(delivery?.lines.find((d:FarmRow)=>d.lineId===l.lineId)?.lotId||'')}}</strong><label>本次实际退回数量<input v-model="l.quantity" type="number" min="0" step="any"/></label><label>核对结果<select aria-label="核对结果" v-model="l.disposition"><option value="PENDING">待核对（暂不恢复可送量）</option><option value="GOOD">已核实完好，可再次送货</option><option value="LOSS">已坏，记损耗</option></select></label><button type="button" v-if="form.lines.length>1" @click="form.lines.splice(i,1)">移除此项</button></div></template>
-<template v-if="['receipt','credit'].includes(editing)&&!form.pending"><p v-if="customerAccount" class="notice">当前未收 ¥{{farmAmount(customerAccount.unpaid)}}；多收待处理 ¥{{farmAmount(customerAccount.over)}}。</p><label class="check-label"><input v-model="manualAlloc" type="checkbox" @change="allocationToggle"/>手动分配到送货单（不选则按旧账优先）</label><div v-if="manualAlloc" class="farm-line"><label v-for="a in form.allocations" :key="a.deliveryId">送货单 {{a.deliveryId.slice(0,8)}} 抵扣金额（元）<input v-model="a.amount" type="number" min="0" step="0.01"/></label></div></template>
-<label v-if="original">本次修改原因<input v-model="why" required maxlength="1000"/></label></fieldset><div class="modal-actions"><button type="button" @click="editing=null">取消</button><button class="primary" :disabled="busy||hasPending||!online">{{busy?'保存中…':'保存'}}</button></div></form></section></div>
-<div v-if="detail" class="modal-shade no-print" @click.self="detail=null"><section class="modal wide-modal" role="dialog" aria-modal="true" aria-label="业务明细"><div class="modal-head"><h2>业务明细与来源</h2><button @click="detail=null">关闭</button></div><BusinessDetails :value="detail"/></section></div>
-<section v-if="printRows" class="farm-print"><h1>{{title}}</h1><p>生成时间：{{new Date().toLocaleString('zh-CN')}} · 全部匹配 {{printRows.length}} 条</p><p>范围：{{from||'不限开始日期'}} 至 {{to||'不限结束日期'}}；关键字：{{q||'无'}}</p><article v-for="(r,i) in printRows" :key="i"><h2>第{{i+1}}项</h2><BusinessDetails :value="r"/></article><button class="no-print" @click="printRows=null">关闭打印预览</button></section>
+<template v-if="tab==='lots'">
+<div class="panel table-wrap"><table><thead><tr><th>产品</th><th>累计采收</th><th>已销售（扣退货）</th><th>损耗</th><th>期初及调整</th><th>当前库存</th><th>操作</th></tr></thead>
+<tbody><tr v-for="r in rows.inventory.filter(r=>match(r.name))" :key="r.id"><td>{{r.name}}</td><td>{{pair(r,'harvest')}}</td><td>{{pair(r,'sold')}}</td><td>{{pair(r,'loss')}}</td><td>{{pair(r,'adjust')}}</td><td><strong>{{pair(r)}}</strong> <span v-if="r.shortage" class="tag error">负库存 · 待核对</span></td><td><button @click="product=product===r.id?'':r.id">{{product===r.id?'收起':'查看去向'}}</button></td></tr></tbody></table></div>
+<div v-if="product" class="panel table-wrap"><h2>{{item(product)}} · 销售去向</h2>
+<table><thead><tr><th>日期</th><th>客户</th><th>销售数量</th><th>单价</th><th>金额</th></tr></thead>
+<tbody><tr v-for="{d,l} in destinations"><td>{{d.date}}</td><td><button class="link-button" @click="statement(d.customerId)">{{client(d.customerId)}}</button></td><td>{{l.saleQty}}{{unit(l.saleUnit)}}</td><td>{{l.price??'待定价'}}</td><td>{{l.amount==null?'待定价':money(l.amount)}}</td></tr></tbody></table>
+<p v-if="!destinations.length">暂无销售记录</p></div>
+<details v-for="key in ['stock','loss']" class="panel"><summary>{{titles[key]}}记录</summary>
+<div v-for="r in list(key).filter(r=>!product||pid(r)===product)" class="button-row">{{r.date}} · {{item(pid(r))}} {{r.type==='opening'?'期初':r.type==='increase'?'盘盈':r.type==='decrease'?'盘亏':'损耗'}} {{r.quantity}}{{unit(r.stockUnit)}} · {{r.reason}}
+<span v-if="r.void">已作废</span><template v-else><button @click="start(key,'',r)">修改</button><button @click="cancel(key,r)">作废误录</button></template></div></details>
+</template>
+<template v-if="tab==='customer'"><div class="panel table-wrap"><table><thead><tr><th>客户</th><th>联系人</th><th>电话</th><th>地址</th><th>期初余额</th><th>操作</th></tr></thead>
+<tbody><tr v-for="r in clients.filter(r=>match(r.name+r.phone))"><td>{{r.name}} {{r.active===false?'（停用）':''}}</td><td>{{r.contact}}</td><td>{{r.phone}}</td><td>{{r.address}}</td><td>{{label(account(r.id).opening||0)}}</td><td><button @click="start('customer','',r)">编辑</button> <button @click="statement(r.id)">对账</button></td></tr></tbody></table></div></template>
+<template v-if="tab==='delivery'">
+<div class="panel table-wrap"><table><thead><tr><th>送货日期</th><th>客户</th><th>产品与数量</th><th>已定价金额</th><th>操作</th></tr></thead>
+<tbody><tr v-for="d in deliveries" :key="d.id"><td>{{d.date}}<small>{{d.code}}</small></td><td>{{client(d.customerId)}}</td><td>{{summary(d)}}</td><td>{{money(amount(d))}}</td><td>
+<span v-if="d.void">已作废</span><div v-else class="button-row"><button @click="start('delivery','',d)">修改 / 补价</button><button @click="start('return',d.id)">退货</button><button @click="output(ticket(d),false)">打印</button><button @click="output(ticket(d),true)">Excel</button><button @click="cancel('delivery',d)">作废</button></div>
+</td></tr></tbody></table><p v-if="!deliveries.length">暂无匹配的送货记录</p></div>
+<details class="panel"><summary>退货记录</summary><div class="button-row" v-for="r in list('return')">{{r.date}} {{client(r.customerId)}} <span v-for="l in r.lines">{{item(pid(l))}} {{l.quantity}}{{unit(l.stockUnit)}} · {{l.disposition==='GOOD'?'完好':l.disposition==='LOSS'?'损坏':'待核对'}}</span>
+{{r.reason}} {{r.amount==null?'待定价':money(r.amount)}}<span v-if="r.void">已作废</span><template v-else><button @click="start('return','',r)">更正</button><button @click="cancel('return',r)">作废</button></template></div></details>
+</template>
+<template v-if="tab==='accounts'&&!customer">
+<div class="metrics-sales"><div v-for="[name,v] in [['累计未收',total('unpaid')],['今日收款',todayPaid],['客户预付',total('over')]]" class="panel"><small>{{name}}</small><strong>{{money(Number(v))}}</strong></div></div>
+<div class="button-row"><button v-for="v in ['全部客户','有欠款','已结清','有预付']" :class="{primary:filter===v}" @click="filter=v">{{v}}</button></div>
+<p class="muted">累计应收已扣退货，实收已扣退款。当前余额包含期初欠款或预付。</p><div class="panel table-wrap"><table><thead><tr><th>客户</th><th>累计应收</th><th>累计实收</th><th>当前余额</th><th>最近收款日期</th><th>操作</th></tr></thead>
+<tbody><tr v-for="a in accounts" :key="a.customerId"><td><button class="link-button" @click="statement(a.customerId)">{{a.name}}</button><small v-if="a.pendingOrders">{{a.pendingOrders}} 单待定价</small></td><td>{{money(a.sales-a.returns)}}</td><td>{{money(a.received-a.refunded)}}</td>
+<td><strong class="tag" :class="a.unpaid?'error':a.over?'warning':'good'">{{label(a.unpaid-a.over)}}</strong></td><td>{{lastReceipt(a.customerId)}}</td>
+<td><button @click="start(a.over?'refund':'receipt',a.customerId)">{{a.over?'退款':'收款'}}</button> <button @click="statement(a.customerId)">对账</button></td></tr></tbody></table><p v-if="!accounts.length">暂无匹配客户</p></div>
+</template>
+<div v-if="tab==='accounts'&&customer" class="panel table-wrap"><p>期初 {{label(flows.initial)}}　期末 {{label(flows.closing)}}</p>
+<table><thead><tr><th>日期</th><th>业务</th><th>明细</th><th>余额变化</th><th>剩余余额</th><th>操作</th></tr></thead>
+<tbody><tr v-for="e in flows.lines" :key="e.r.id"><td>{{e.r.date}}</td><td>{{titles[e.k]}}</td><td>{{e.detail}} {{e.r.note}}</td><td>{{money(e.change/100)}}</td><td>{{label(e.balance)}}</td><td>
+<button @click="start(e.k,'',e.r)">查看 / 修改</button><button v-if="['refund','receipt'].includes(e.k)" @click="cancel(e.k,e.r)">作废</button></td></tr></tbody></table></div>
+</template></template>
+<div v-if="kind" class="modal-shade side-sheet" @click.self="close"><section class="modal" role="dialog" aria-modal="true">
+<header class="modal-head"><h2>{{original?'修改':'登记'}}{{titles[kind]}}</h2><button @click="close">关闭</button></header>
+<form @submit.prevent="submit(($event as SubmitEvent).submitter?.id==='print-sale')">
+<fieldset class="editor-fields" :disabled="busy">
+<div class="form-grid">
+<template v-if="kind==='customer'">
+<label>客户名称<input v-model.trim="form.name" required/></label><label>联系人<input v-model="form.contact"/></label>
+<label>电话<input v-model="form.phone"/></label><label>地址<input v-model="form.address"/></label>
+<label>期初类型<select v-model="form.openingType"><option value="debt">期初欠款</option><option value="prepaid">期初预付款</option></select></label>
+<label>期初金额（元）<input v-model.number="form.opening" type="number" min="0" step=".01" required/></label>
+<label class="check-label"><input type="checkbox" v-model="form.active"/>启用客户</label>
+</template>
+<template v-else>
+<label v-if="['delivery','receipt','refund'].includes(kind)">客户<select v-model="form.customerId" required :disabled="!!original&&kind!=='delivery'"><option value="">选择客户</option><option v-for="r in clients.filter(r=>r.active!==false||r.id===form.customerId)" :value="r.id">{{r.name}}</option></select></label>
+<label>实际日期<input type="date" v-model="form.date" required :max="localDate()"/></label>
+</template>
+<template v-if="kind==='stock'||kind==='loss'">
+<label>产品<select required v-model="form.productId"><option value="">选择产品</option><option v-for="p in products" :value="p.id">{{p.name}}</option></select>库存 {{stock(form.productId)}}</label>
+<label v-if="kind==='stock'">类型<select required v-model="form.type"><option value="opening">期初库存</option><option value="increase">盘盈（增加）</option><option value="decrease">盘亏（减少）</option></select></label>
+<label>本次数量<input type="number" required min=".000001" step="any" v-model.number="form.quantity"/></label>
+<label>单位<select v-model="form.stockUnit"><option v-for="u in ['jin','kg','piece']" :value="u">{{unit(u)}}</option></select></label>
+</template>
+</div>
+<template v-if="kind==='delivery'">
+<div class="panel form-grid" v-for="(l,i) in form.lines" :key="l.lineId">
+<label>产品<select v-model="l.productId" required @change="choose(l)"><option value="">选择产品</option><option v-for="p in products" :value="p.id">{{p.name}}</option></select></label>
+<label>库存 {{stock(l.productId)}}<select v-model="l.stockUnit"><option value="kg">按重量出库</option><option value="piece">按筐出库</option></select></label>
+<label>销售数量<input type="number" min=".000001" step="any" required v-model.number="l.saleQty"/></label>
+<label>销售单位<select v-model="l.saleUnit"><option v-for="u in ['jin','kg','piece']" :value="u">{{unit(u)}}</option></select></label>
+<label v-if="cross(l)">实际出库（{{unit(l.stockUnit)}}）<input type="number" min=".000001" step="any" required v-model.number="l.stockQty"/></label>
+<label>单价（元 / {{unit(l.saleUnit)}}）<input type="number" step=".0001" min="0" placeholder="留空待定价" v-model.number="l.price"/></label>
+<button v-if="form.lines.length>1" type="button" @click="form.lines.splice(i,1)">移除产品</button></div>
+<button type="button" @click="addLine">＋ 添加产品</button>
+<p>已定价合计 <strong>{{money(estimate)}}</strong></p>
+<label v-if="!original">本次收款（元）<input type="number" v-model.number="form.collected" min="0" step=".01"/></label>
+<p v-if="!original">本单剩余 {{label(estimate-Number(form.collected))}} · 客户累计 {{label(balance(form.customerId)+estimate-Number(form.collected))}}</p>
+</template>
+<template v-if="kind==='return'">
+<label>原送货单<select required v-model="form.deliveryId" :disabled="!!original" @change="returnLines"><option value="">选择送货单</option><option v-for="d in active('delivery')" :value="d.id">{{d.date}} {{client(d.customerId)}} {{summary(d)}}</option></select></label>
+<div class="form-grid" v-for="l in form.lines">
+<label>{{item(pid(l))}}退回数量（{{unit(l.stockUnit)}}）<input type="number" min="0" step="any" v-model.number="l.quantity" placeholder="未退可留空"/></label>
+<label>处理<select v-model="l.disposition"><option value="GOOD">完好，恢复库存</option><option value="LOSS">损坏，计入损耗</option></select></label>
 </div></template>
-<style>
-.farm-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0}.farm-tabs button{padding:10px 14px}.farm-form{border:0;padding:0;min-width:0}.farm-line{padding:16px;border:1px solid var(--line,#ddd);border-radius:10px;margin:12px 0}.business-details dl{display:grid;grid-template-columns:minmax(110px,1fr) minmax(0,3fr);gap:10px}.business-details dt{color:var(--muted,#68716a)}.business-details dd{margin:0;overflow-wrap:anywhere}.business-detail-part{padding:12px;border-bottom:1px solid #ddd}.farm-print{display:none}@media print{body:has(.farm-print) .sidebar,body:has(.farm-print) .topbar,body:has(.farm-print) .workspace-controls,body:has(.farm-print) .bottom-nav,body:has(.farm-print) .page-footer,body:has(.farm-print) .farm-business>:not(.farm-print){display:none!important}.farm-print{display:block}.farm-print article{break-inside:avoid}.no-print{display:none!important}}@media(max-width:600px){.farm-tabs{gap:6px}.farm-tabs button{padding:9px;font-size:13px}.business-details dl{grid-template-columns:100px minmax(0,1fr)}}
+<template v-if="kind==='receipt'||kind==='refund'">
+<p>当前 {{label(balance(form.customerId))}}</p>
+<label>本次{{titles[kind]}}（元）<input v-model.number="form.amount" type="number" min=".01" step=".01" required/></label>
+<button v-if="kind==='receipt'&&!original&&balance(form.customerId)>0" type="button" @click="form.amount=balance(form.customerId)">全部收清</button>
+<p>保存后 {{label(balance(form.customerId)+(kind==='receipt'?-1:1)*(Number(form.amount)-Number(original?.amount||0)))}}</p>
+</template>
+<label v-if="['receipt','refund'].includes(kind)||(kind==='delivery'&&!original&&form.collected>0)">收付款方式<select required v-model="form.method"><option v-for="m in ['微信','支付宝','现金','银行转账','其他']">{{m}}</option><option v-if="original">{{original.method}}</option></select></label>
+<label v-if="['stock','loss','return','refund'].includes(kind)">业务原因<input required v-model.trim="form.reason"/></label>
+<label>备注<input v-model="form.note"/></label>
+<label v-if="original">修改原因<input required v-model.trim="why"/></label>
+</fieldset>
+<p v-if="error" class="notice danger">{{error}}</p>
+<div class="modal-actions"><button type="button" @click="close">取消</button><button class="primary" :disabled="busy">保存{{titles[kind]}}</button><button v-if="kind==='delivery'" id="print-sale" :disabled="busy">保存并打印</button></div>
+</form></section></div>
+</section></template>
+<style scoped>
+.farm-tabs,.tools{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0;align-items:center}
+.tools input,.tools select{width:auto;max-width:100%}
+.panel{margin-block:14px;padding:16px}
+.metrics-sales{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.metrics-sales strong{display:block;font-size:1.5rem;margin-top:8px;font-variant-numeric:tabular-nums}
+.table-wrap{overflow:auto}
+td small{display:block}
+summary{cursor:pointer;font-weight:600}
+details .button-row{padding-block:10px;border-bottom:1px solid var(--line)}
+.editor-fields{display:grid;gap:12px}
+@media(max-width:720px){.metrics-sales{grid-template-columns:1fr;gap:4px}.metrics-sales .panel{display:flex;align-items:center;justify-content:space-between;margin:0}.tools input{flex:1;min-width:125px}.farm-tabs{gap:4px}.farm-tabs button{padding-inline:9px}.table-wrap table{min-width:620px}}
 </style>

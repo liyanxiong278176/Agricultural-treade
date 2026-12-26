@@ -37,25 +37,69 @@ public class PagedQueries {
         return catalog(kind,p,auth.actor(req));
     }
     Map<String,Object> catalog(String kind,Map<String,String> p,Actor actor){
-        if(!actor.admin()&&!Set.of("baskets","plots").contains(kind))throw new Problem(403,"只有老板可以查询该资料列表");
+        if(!actor.admin()&&!Set.of("baskets","plots","workers","groups").contains(kind))throw new Problem(403,"只有老板可以查询该资料列表");
         String table=switch(kind){case "workers"->"worker";case "categories"->"category";case "products"->"product";case "groups"->"farm_group";case "plots"->"farm_plot";case "baskets"->"basket_type";case "users"->"farm_user";default->throw new Problem(404,"未知资料类型");};
         var w=new StringBuilder(" WHERE 1=1");var a=new ArrayList<Object>();
         keyword(w,a,p,kind.equals("users")?new String[]{"username","display_name"}:kind.equals("workers")?new String[]{"code","name","phone"}:new String[]{"name"});
         if(Set.of("true","false").contains(p.getOrDefault("active",""))){w.append(" AND active=?");a.add(Boolean.parseBoolean(p.get("active")));}
-        if(kind.equals("workers"))equal(w,a,p,"groupId","group_id");if(kind.equals("products"))equal(w,a,p,"categoryId","category_id");
+        if(kind.equals("workers")){
+            if("".equals(p.get("groupId")))w.append(" AND (group_id IS NULL OR group_id='')");
+            else equal(w,a,p,"groupId","group_id");
+        }if(kind.equals("products"))equal(w,a,p,"categoryId","category_id");
         String fields=kind.equals("users")?"id,username,display_name,role,active":"*";
         return sql("FROM "+table,w.toString(),fields+"|"+(kind.equals("workers")?"code":kind.equals("users")?"username":"name")+",id",a,p);
+    }
+    // A chart spans arbitrary calendar boundaries. Omit histories and allocations,
+    // but use the same effective rule and calculation as the individual record.
+    @GetMapping("/overview") public Object overview(@RequestParam LocalDate from,@RequestParam LocalDate to,HttpServletRequest req){
+        auth.actor(req);
+        if(to.isBefore(from))throw new Problem(400,"结束日期不能早于开始日期");
+        var rows=db.rows("""
+            SELECT r.id,r.work_date,r.period,r.worker_id,w.code AS worker_code,w.name AS worker_name,
+                   r.product_id,p.name AS product_name,r.updated_at,r.inputs_json,pr.rule_json
+            FROM harvest_record r JOIN worker w ON w.id=r.worker_id JOIN product p ON p.id=r.product_id
+            LEFT JOIN price_rule pr ON pr.id=(
+                SELECT v.id FROM price_rule v WHERE v.product_id=r.product_id AND v.effective_date<=r.work_date
+                AND (v.end_date IS NULL OR v.end_date>=r.work_date) ORDER BY v.revision DESC LIMIT 1)
+            WHERE r.deleted=FALSE AND r.work_date BETWEEN ? AND ?
+            ORDER BY r.updated_at DESC,r.id
+            """,from,to);
+        for(var r:rows){
+            try{
+                if(r.get("rule_json")==null)throw new Problem(400,"没有可用计费规则");
+                var rule=db.json.read(str(r,"rule_json"),Rule.class);
+                var input=db.json.read(str(r,"inputs_json"),Inputs.class);
+                var quote=ledger.pricing.calculate(rule,input);
+                // Match Payroll.calculate: allocated baskets are a pricing step, not extra harvested pieces.
+                if("ALLOCATE".equals(rule.mode()))r.put("harvestWeightKg",ledger.pricing.kg(input.totalWeight(),input.weightUnit()));
+                r.put("quote",quote);
+            }catch(Problem ex){r.put("pricing_error",ex.getMessage());}
+            r.remove("inputs_json");r.remove("rule_json");
+        }
+        return rows;
     }
     @GetMapping("/records") public Object records(@RequestParam Map<String,String> p,HttpServletRequest req){
         auth.actor(req);return records(p);
     }
     Map<String,Object> records(Map<String,String> p){
-        YearMonth month=YearMonth.parse(required(p,"month"));var a=new ArrayList<Object>(List.of(month.atDay(1),month.plusMonths(1).atDay(1)));
+        YearMonth month=YearMonth.parse(required(p,"month"));
+        LocalDate start=month.atDay(1),end=month.plusMonths(1).atDay(1);
+        if("true".equals(p.get("range"))){
+            start=LocalDate.parse(required(p,"from"));
+            end=LocalDate.parse(required(p,"to")).plusDays(1);
+            if(!start.isBefore(end))throw new Problem(400,"结束日期不能早于开始日期");
+        }
+        var a=new ArrayList<Object>(List.of(start,end));
         var w=new StringBuilder(" WHERE r.work_date>=? AND r.work_date<?");
         if(!p.getOrDefault("deleted","false").equals("true"))w.append(" AND r.deleted=FALSE");
         keyword(w,a,p,"w.name","w.code","pr.name");equal(w,a,p,"period","r.period");equal(w,a,p,"productId","r.product_id");equal(w,a,p,"workerId","r.worker_id");
+        equal(w,a,p,"recordId","r.id");
         for(String key:List.of("from","to"))if(!p.getOrDefault(key,"").isBlank()){w.append(" AND r.work_date").append(key.equals("from")?">=":"<=").append("?");a.add(LocalDate.parse(p.get(key)));}
         if(p.containsKey("groupId")&&!p.get("groupId").equals("*")){String group=p.get("groupId");w.append(group.isEmpty()?" AND (NOT EXISTS (SELECT 1 FROM record_group g WHERE g.record_id=r.id) OR EXISTS (SELECT 1 FROM record_group g WHERE g.record_id=r.id AND g.group_id=''))":" AND EXISTS (SELECT 1 FROM record_group g WHERE g.record_id=r.id AND g.group_id=?)");if(!group.isEmpty())a.add(group);}
+        if("true".equals(p.get("pricing"))){
+            var ids=db.rows("SELECT r.id FROM harvest_record r JOIN worker w ON w.id=r.worker_id JOIN product pr ON pr.id=r.product_id"+w+" ORDER BY r.work_date DESC,r.id",a.toArray());
+            return slice(ids.stream().map(r->ledger.enrich(ledger.record(str(r,"id")))).filter(row->row.containsKey("pricing_error")).toList(),p);
+        }
         var result=new LinkedHashMap<>(sql("FROM harvest_record r JOIN worker w ON w.id=r.worker_id JOIN product pr ON pr.id=r.product_id",w.toString(),"r.id|r.work_date DESC,r.period,r.created_at DESC,r.id",a,p));
         @SuppressWarnings("unchecked") var rows=(List<Map<String,Object>>)result.get("items");result.put("items",rows.stream().map(r->ledger.enrich(ledger.record(str(r,"id")))).toList());return result;
     }
@@ -64,8 +108,14 @@ public class PagedQueries {
     }
     Map<String,Object> wages(Map<String,String> p){
         String q=term(p);
-        var filtered=payroll.rows(required(p,"month")).stream().filter(w->matches(List.of(w.code(),w.name()),q)).toList();
-        var result=new LinkedHashMap<>(slice(filtered,p));result.put("summary",Map.of("earned",Payroll.total(filtered)));return result;
+        var all=payroll.rows(required(p,"month"));
+        var filtered=all.stream().filter(w->(w.name()+w.code()).toLowerCase(Locale.ROOT).contains(q.toLowerCase(Locale.ROOT))).toList();
+        var result=new LinkedHashMap<>(slice(filtered,p));
+        result.put("summary",Map.of("earned",Payroll.total(filtered)));
+        result.put("overall",Map.of("count",all.size(),"earned",Payroll.total(all),
+                "pieces",all.stream().map(Payroll.ReportWorker::pieces).reduce(BigDecimal.ZERO,BigDecimal::add),
+                "weightKg",all.stream().map(Payroll.ReportWorker::weightKg).reduce(BigDecimal.ZERO,BigDecimal::add)));
+        return result;
     }
     @GetMapping("/daily") public Object day(@RequestParam Map<String,String> p,HttpServletRequest req){
         return day(p,auth.actor(req));

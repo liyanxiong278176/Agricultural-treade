@@ -22,6 +22,14 @@ public class Catalog {
         result.put("farmState",db.one("SELECT * FROM farm_state WHERE id=1"));
         return result;
     }
+    private java.math.BigDecimal reminder(Object raw){
+        if(raw==null||raw.toString().isBlank())return null;
+        try{
+            var value=new java.math.BigDecimal(raw.toString());
+            if(value.signum()>0&&value.scale()<=6&&value.compareTo(new java.math.BigDecimal("10000000"))<=0)return value;
+        }catch(NumberFormatException ignored){}
+        throw new Problem(400,"提醒阈值应为正数，最多六位小数且不超过一千万");
+    }
     public Object save(String kind,Map<String,Object> body,Actor a){
         if(!Set.of("workers","categories","products","users","groups","baskets","plots").contains(kind))throw new Problem(404,"未知资料类型");
         String entity=Objects.toString(body.get("id"),id()),name=Objects.toString(body.get("name"),"").trim();
@@ -39,7 +47,6 @@ public class Catalog {
                     if(present)db.jdbc.update("UPDATE worker SET code=?,name=?,phone=?,active=?,group_id=? WHERE id=?",code,name,phone,active,group,entity);else db.jdbc.update("INSERT INTO worker(id,code,name,phone,active,group_id) VALUES(?,?,?,?,?,?)",entity,code,name,phone,active,group);}
                 case "groups"->{if(present)db.jdbc.update("UPDATE farm_group SET name=?,active=? WHERE id=?",name,active,entity);else db.jdbc.update("INSERT INTO farm_group(id,name,active) VALUES(?,?,?)",entity,name,active);}
                 case "plots"->{
-                    if(!a.admin()&&(!active||present&&!flag(db.one("SELECT active FROM farm_plot WHERE id=?",entity).get("active"))))throw new Problem(403,"记录员只能新增和编辑启用中的地块资料");
                     java.math.BigDecimal area=null;
                     if(!Objects.toString(body.get("areaM2"),"").isBlank())try{
                         area=new java.math.BigDecimal(body.get("areaM2").toString());
@@ -62,7 +69,11 @@ public class Catalog {
                     db.jdbc.update("INSERT INTO weight_preset_revision(kind,preset_id,revision,weight_kg) VALUES(?,?,?,?)",kind.equals("baskets")?"BASKET":"GROSS",entity,revision,weight);
                 }
                 case "categories"->{if(present)db.jdbc.update("UPDATE category SET name=?,active=? WHERE id=?",name,active,entity);else db.jdbc.update("INSERT INTO category(id,name,active) VALUES(?,?,?)",entity,name,active);}
-                case "products"->{String category=Objects.toString(body.get("categoryId"),"");if(!db.exists("SELECT id FROM category WHERE id=?",category))throw new Problem(400,"请选择类别");if(present)db.jdbc.update("UPDATE product SET name=?,category_id=?,active=? WHERE id=?",name,category,active,entity);else db.jdbc.update("INSERT INTO product(id,name,category_id,active) VALUES(?,?,?,?)",entity,name,category,active);}
+                case "products"->{if(!a.admin())throw new Problem(403,"仅老板可维护产品");String category=Objects.toString(body.get("categoryId"),"");if(!db.exists("SELECT id FROM category WHERE id=?",category))throw new Problem(400,"请选择类别");if(present)db.jdbc.update("UPDATE product SET name=?,category_id=?,active=? WHERE id=?",name,category,active,entity);else db.jdbc.update("INSERT INTO product(id,name,category_id,active) VALUES(?,?,?,?)",entity,name,category,active);
+                    if(body.containsKey("warn_kg")||body.containsKey("warn_pieces")){
+                        db.jdbc.update("UPDATE product SET warn_kg=?,warn_pieces=? WHERE id=?",reminder(body.get("warn_kg")),reminder(body.get("warn_pieces")),entity);
+                    }
+                }
                 case "users"->{String role=Objects.toString(body.get("role"),"RECORDER"),username=Objects.toString(body.get("username"),"");if(!Set.of("ADMIN","RECORDER").contains(role)||!username.matches("[a-zA-Z0-9_-]{3,40}"))throw new Problem(400,"账号或角色无效");
                     if(entity.equals(a.id())&&(!active||!role.equals("ADMIN")))throw new Problem(400,"不能停用自己或移除自己的管理权限");
                     String password=Objects.toString(body.get("password"),"");if((!present||!password.isBlank())&&(password.length()<8||password.length()>72))throw new Problem(400,"密码应为 8 至 72 位");

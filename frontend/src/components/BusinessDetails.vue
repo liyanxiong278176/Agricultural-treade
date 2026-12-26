@@ -26,7 +26,7 @@ function display(k:string,v:any){
   if(k==='lotId')return sourceName(v)
   if(k==='deliveryId')return farmRows.value.delivery?.find(row=>row.id===v)?.code||v
   if(typeof v==='boolean')return v?'是':'否'
-  return ({kg:'公斤',jin:'斤',g:'克',piece:'筐',GOOD:'可再次送货',LOSS:'损耗',PENDING:'待核对',AM:'上午',PM:'下午',AUTO:'按旧账优先',MANUAL:'手动分配'} as Record<string,string>)[String(v)]||v
+  return ({kg:'公斤',jin:'斤',g:'克',piece:'筐',GOOD:'可再次送货',LOSS:'损耗',PENDING:'待核对',AM:'上午',PM:'下午',FD:'全天',AUTO:'按旧账优先',MANUAL:'手动分配'} as Record<string,string>)[String(v)]||v
 }
 </script>
 <template>

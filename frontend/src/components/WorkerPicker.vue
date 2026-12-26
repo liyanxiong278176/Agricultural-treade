@@ -16,6 +16,7 @@ function outside(event:PointerEvent){if(!root.value?.contains(event.target as No
 onMounted(()=>document.addEventListener('pointerdown',outside));onBeforeUnmount(()=>document.removeEventListener('pointerdown',outside))
 function show(){if(!props.disabled&&!focusingChosen){open.value=true;index.value=Math.max(0,options.value.findIndex(w=>w.id===props.modelValue))}}
 function key(event:KeyboardEvent){
+  if(event.isComposing||event.ctrlKey||event.metaKey||event.altKey)return
   if(event.key==='ArrowDown'||event.key==='ArrowUp'){event.preventDefault();if(!open.value){show();return}index.value=(index.value+(event.key==='ArrowDown'?1:-1)+options.value.length)%Math.max(options.value.length,1);void nextTick(()=>document.getElementById(id+'-'+index.value)?.scrollIntoView({block:'nearest'}))}
   else if(event.key==='Enter'&&open.value){event.preventDefault();const option=options.value[index.value];if(option)pick(option)}
   else if(event.key==='Escape'&&(open.value||pending.value)){event.preventDefault();event.stopPropagation();open.value=false;query.value='';pending.value=false;emit('searching',false)}

@@ -22,7 +22,13 @@ public class Api {
     @PostMapping("/logout") public Object logout(HttpServletRequest req){auth.actor(req);db.jdbc.update("DELETE FROM auth_session WHERE token_hash=?",Auth.hash(req.getHeader("Authorization").substring(7)));return Map.of("ok",true);}
     @GetMapping("/bootstrap") public Object bootstrap(HttpServletRequest req){return catalog.bootstrap(auth.actor(req));}
     @GetMapping("/users") public Object users(HttpServletRequest req){auth.admin(req);return db.rows("SELECT id,username,display_name,role,active FROM farm_user ORDER BY username");}
-    @PostMapping("/catalog/{kind}") public Object save(@PathVariable String kind,@RequestBody Map<String,Object> body,HttpServletRequest req){Actor actor=auth.actor(req);if(!Set.of("baskets","plots").contains(kind)&&!actor.admin())throw new Problem(403,"只有老板可以维护该资料");return catalog.save(kind,body,actor);}
+    @PostMapping("/catalog/{kind}") public Object save(@PathVariable String kind,@RequestBody Map<String,Object> body,HttpServletRequest req){Actor actor=auth.actor(req);if(!Set.of("baskets","plots","workers","groups").contains(kind)&&!actor.admin())throw new Problem(403,"只有老板可以维护该资料");return catalog.save(kind,body,actor);}
+    @GetMapping("/rules/impact") public Object impact(@RequestParam String productId,@RequestParam LocalDate from,
+            @RequestParam(required=false) LocalDate to,HttpServletRequest req){
+        auth.admin(req);
+        return db.one("SELECT COUNT(*) AS records,COUNT(DISTINCT worker_id) AS workers FROM harvest_record "+
+                "WHERE product_id=? AND deleted=FALSE AND work_date BETWEEN ? AND ?",productId,from,to==null?LocalDate.of(9999,12,31):to);
+    }
     @PostMapping("/rules/trial") public Object trial(@RequestBody Trial body,HttpServletRequest req){auth.admin(req);return pricing.calculate(body.rule(),body.inputs());}
     @PostMapping("/rules") public Object publish(@RequestBody Publish body,HttpServletRequest req){Actor a=auth.admin(req);if(body.effectiveDate()==null||body.effectiveDate().isBefore(LocalDate.of(2000,1,1)))throw new Problem(400,"规则生效日期无效");return catalog.publish(body.productId(),body.effectiveDate(),body.rule(),body.reason(),body.scope()==null?"FROM_DATE":body.scope(),a);}
     @GetMapping("/records") public Object records(@RequestParam String month,HttpServletRequest req){return ledger.list(auth.actor(req),month);}
@@ -30,6 +36,38 @@ public class Api {
     @GetMapping("/daily") public Object daily(@RequestParam LocalDate date,HttpServletRequest req){return daily.day(date,auth.actor(req));}
     @PostMapping("/daily/sign") public Object sign(@RequestBody DailyReview.Signature body,HttpServletRequest req){return daily.sign(body,auth.actor(req));}
     @PostMapping("/daily/template") public Object template(@RequestBody DailyReview.Template body,HttpServletRequest req){return daily.saveTemplate(body,auth.admin(req));}
+    record Estimate(String productId,LocalDate date,Inputs inputs,String recordId,Integer version,String mode,String groupId,String plotId){}
+    /** Read-only estimate. Never seed allocations, issue a receipt or mutate an existing row. */
+    @PostMapping("/records/estimate") public Quote estimate(@RequestBody Estimate input,HttpServletRequest req){
+        auth.actor(req);
+        if(input.date()==null||input.productId()==null)throw new Problem(400,"请选择产品与采摘日期");
+        Rule rule=catalog.rule(input.productId(),input.date());
+        Inputs total=ledger.workload.normalize(input.inputs(),rule);
+        if(input.recordId()!=null&&!input.recordId().isBlank()){
+            var record=ledger.record(input.recordId());
+            if(!input.productId().equals(str(record,"product_id"))||!input.date().toString().equals(str(record,"work_date"))||
+                !Objects.equals(input.version(),((Number)record.get("version")).intValue())||flag(record.get("deleted")))
+                throw new Problem(409,"原记录已变化，请核对最新数据");
+            if("ADD".equals(input.mode())){
+                Inputs old=db.json.read(str(record,"inputs_json"),Inputs.class);
+                total=ledger.workload.plus(ledger.workload.normalize(old,rule),total);
+            }else if("CORRECT".equals(input.mode())){
+                @SuppressWarnings("unchecked") var parts=(List<Map<String,Object>>)record.get("allocations");
+                if(parts.isEmpty()){
+                    @SuppressWarnings("unchecked") var groups=(List<Map<String,Object>>)record.get("groups");
+                    parts=groups;
+                }
+                boolean found=parts.isEmpty()&&"".equals(input.groupId())&&"".equals(input.plotId());
+                for(var part:parts){
+                    if(str(part,"group_id").equals(input.groupId())&&str(part,"plot_id").equals(input.plotId())){found=true;continue;}
+                    Inputs old=db.json.read(str(part,"inputs_json"),Inputs.class);
+                    total=ledger.workload.plus(total,ledger.workload.normalize(old,rule));
+                }
+                if(!found)throw new Problem(400,"该班组地块没有已登记数量");
+            }else throw new Problem(400,"请选择增加或更正");
+        }
+        return pricing.calculate(rule,total);
+    }
     @PostMapping("/records/operate") public Object operate(@RequestBody Operation op,HttpServletRequest req){return ledger.apply(op,auth.actor(req));}
     @PostMapping("/sync") public Object sync(@RequestBody List<Operation> ops,HttpServletRequest req){
         Actor a=auth.actor(req);if(ops==null||ops.stream().anyMatch(Objects::isNull)||ops.size()>100)throw new Problem(400,"每批应为 0 至 100 项有效操作");

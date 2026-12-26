@@ -5,6 +5,10 @@ export type AssistantSource = {
   page: string
   label: string
   scope: string
+  workerId?: string
+  productId?: string
+  customerId?: string
+  recordId?: string
   kind?: string
   month?: string
   date?: string

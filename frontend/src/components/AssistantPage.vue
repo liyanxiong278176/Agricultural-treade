@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import {assistantFilters} from '../ui'
+import {ledgerTheme,preferences} from '../theme'
 import {computed, nextTick, onBeforeUnmount, onMounted, ref, watch} from 'vue'
 import {ArrowLeft, ArrowUp, LogOut, PanelLeft, Plus, Settings, Square, Trash2, X, Copy, Check, Pencil, RotateCw, ChevronLeft, ChevronRight, Globe, Brain, Paperclip, FileText, Ellipsis, ArrowDown, Palette} from 'lucide-vue-next'
 import {renderAssistantMarkdown, renderAssistantCharts} from '../assistant-markdown'
@@ -52,11 +54,14 @@ const sourceDialog = ref<HTMLDialogElement>()
 const fileInput = ref<HTMLInputElement>()
 const dragging = ref(false)
 const followLatest = ref(true)
-const darkQuery = matchMedia('(prefers-color-scheme: dark)')
-const systemDark = ref(darkQuery.matches)
-const themeKey = 'farm-assistant-theme:' + session.value?.user.id
-const theme = ref(localStorage.getItem(themeKey) || 'system')
-const dark = computed(() => theme.value === 'dark' || theme.value === 'system' && systemDark.value)
+const theme=computed({get:()=>preferences.appearance,set:value=>{preferences.appearance=value}})
+const dark=computed(()=>ledgerTheme.value==='dark')
+const suggestions=computed(()=>{
+  if(assistantFilters.value.length)return ['汇总当前范围的数据','按日期列出明细','有哪些需要核对的记录？']
+  return session.value?.user.role==='ADMIN'?
+    ['今天采摘了多少？','本月应发工资是多少？','哪些客户还有未收货款？','上个月哪块地的采摘人工成本最高？']:
+    ['今天我录入了哪些采摘？','今天还有哪些工人未核对？','今天各产品的采摘数量是多少？']
+})
 type DraftFile = {key: string; file: File; state: 'uploading' | 'ready' | 'failed'; progress: number; error?: string; data?: AssistantAttachment; xhr?: XMLHttpRequest}
 const draftFiles = ref<DraftFile[]>([])
 const uploading = computed(() => draftFiles.value.some(f => f.state === 'uploading'))
@@ -74,14 +79,12 @@ const historyGroups = computed(() => {
   }
   return groups
 })
-watch(theme, value => localStorage.setItem(themeKey, value))
 watch(draftKey, () => { draft.value = sessionStorage.getItem(draftKey.value) || ''; draftFiles.value = []; void resizeComposer() })
 watch(draft, value => { sessionStorage.setItem(draftKey.value, value); void resizeComposer() })
 async function resizeComposer() {
   await nextTick()
   if (composer.value) { composer.value.style.height = 'auto'; composer.value.style.height = Math.min(composer.value.scrollHeight, 336) + 'px' }
 }
-function systemTheme(event: MediaQueryListEvent) { systemDark.value = event.matches }
 async function ensureConversation() {
   if (selected.value) return
   if (!creating) creating = (async () => {
@@ -283,7 +286,7 @@ async function initialize() {
     available.value = settings.available
     await list()
     const saved = sessionStorage.getItem(storageKey)
-    const initial = selected.value || saved || conversations.value[0]?.id
+    const initial = selected.value || (!assistantFilters.value.length && (saved || conversations.value[0]?.id))
     if (initial) await open(initial)
   } catch (cause) { fail(cause) }
   finally { loading.value = false }
@@ -339,7 +342,11 @@ function turnId() {
   return [hex.slice(0, 8), hex.slice(8, 12), hex.slice(12, 16), hex.slice(16, 20), hex.slice(20)].join('-')
 }
 async function send(parentTurnId?: string, replacement?: string, oldFiles?: AssistantAttachment[], oldOptions?: AssistantMessage['options']) {
-  const text = (replacement ?? draft.value).trim()
+  const raw=(replacement??draft.value).trim()
+  const withScope=replacement===undefined&&assistantFilters.value.length>0
+  const text=withScope?'查询范围（仅作筛选条件） '+JSON.stringify(assistantFilters.value)+'\n'+raw:raw
+  if(!raw)return
+  if(text.length>4000){error.value='问题与查询条件合计超过 4000 字，请缩短后再发送';return}
   if (!text || working.value || loading.value || generatingElsewhere.value || blocked.value || uploading.value) return
   if (!oldFiles && draftFiles.value.some(f => f.state !== 'ready')) { error.value = '请重试或移除上传失败的附件'; return }
   const options: TurnOptions = {parentTurnId, attachmentIds: (oldFiles || draftFiles.value.flatMap(f => f.data ? [f.data] : [])).map(f => f.id),
@@ -358,6 +365,7 @@ async function send(parentTurnId?: string, replacement?: string, oldFiles?: Assi
       const index = messages.value.findLastIndex(m => m.turnId === parentTurnId)
       messages.value = index < 0 ? [] : messages.value.slice(0, index + 1)
     }
+    if(withScope)assistantFilters.value=[]
     draft.value = ''
     const controller = new AbortController()
     generation = {controller, turnId: pair, conversationId: selected.value}
@@ -428,7 +436,6 @@ function showStatus(message: AssistantMessage) {
 }
 onMounted(() => {
   narrowViewport.addEventListener('change', resizeHistory)
-  darkQuery.addEventListener('change', systemTheme)
   draft.value = sessionStorage.getItem(draftKey.value) || ''
   void initialize()
 })
@@ -436,7 +443,6 @@ watch(online, value => { if (value) void initialize() })
 onBeforeUnmount(() => {
   disposed = true
   narrowViewport.removeEventListener('change', resizeHistory)
-  darkQuery.removeEventListener('change', systemTheme)
   draftFiles.value.forEach(f => f.xhr?.abort())
   clearTimeout(poll)
   generation?.controller.abort()
@@ -470,7 +476,7 @@ watch(messages, async () => { if (!working.value) { await nextTick(); if (transc
         <div class="button-row"><button class="back-button" @click="emit('back')"><ArrowLeft :size="16"/>返回账本</button><button v-if="session?.user.role === 'ADMIN'" class="icon-button" aria-label="设置" title="设置" @click="openSettings"><Settings :size="20"/></button><button class="icon-button" aria-label="退出登录" title="退出登录" @click="emit('logout')"><LogOut :size="18"/></button></div>
       </header>
       <p v-if="!online || !reachable" class="notice" role="status">经营助手需要联网。</p>
-      <p v-else-if="!available && !loading" class="notice" role="status">{{ session?.user.role === 'ADMIN' ? '请在设置中配置 DeepSeek API Key。' : '经营助手暂不可用，请联系老板配置 DeepSeek。' }} <button @click="initialize">重新检查</button></p>
+      <p v-else-if="!available && !loading" class="notice" role="status">{{ session?.user.role === 'ADMIN' ? '请在设置中配置 DeepSeek API Key。' : '经营助手暂不可用，请联系老板配置 DeepSeek。' }} <button v-if="session?.user.role==='ADMIN'" @click="openSettings">去配置</button><button @click="initialize">重新检查</button></p>
       <p v-if="error" class="notice danger" role="alert">{{ error }}<button class="icon-button" aria-label="关闭提示" @click="error = ''"><X :size="14"/></button></p>
       <p v-if="settingsNotice" class="notice" role="status">{{ settingsNotice }}</p>
       <div class="assistant-chat" :class="{'empty-chat':!messages.length && !status && !generatingElsewhere}">
@@ -483,7 +489,7 @@ watch(messages, async () => { if (!working.value) { await nextTick(); if (transc
               <p v-else-if="message.speaker === 'user'" class="user-text">{{ message.content }}</p>
               <template v-else><details v-if="message.thinking" class="thinking-block"><summary>{{ working && index === messages.length - 1 ? '正在深度思考' : '已深度思考' }}</summary><p>{{ message.thinking }}</p></details><div v-if="message.content" class="formatted-answer" v-html="renderAssistantMarkdown(message.content)"></div><span v-else-if="working && index === messages.length - 1" class="waiting-dots" aria-label="正在等待回复"><i/><i/><i/></span></template>
               <p v-if="message.speaker === 'assistant' && (!(working || generatingElsewhere) || index !== messages.length - 1) && showStatus(message)" class="muted">{{ showStatus(message) }}</p>
-              <div v-if="message.sources.length" class="assistant-sources" aria-label="回答依据"><button v-for="(source,sourceIndex) in message.sources" :key="sourceIndex" class="source" @click="emit('source',source)"><strong>{{ source.label }} {{ sourcePeriod(source) }}</strong><small>{{ source.scope }}{{ source.search ? ' · ' + source.search : '' }}</small></button></div>
+              <div v-if="message.sources.length" class="assistant-sources" aria-label="回答依据"><strong class="internal-label">账本依据</strong><button v-for="(source,sourceIndex) in message.sources" :key="sourceIndex" class="source" @click="emit('source',source)"><strong>{{ source.label }} {{ sourcePeriod(source) }}</strong><small>{{ source.scope }}{{ source.search ? ' · ' + source.search : '' }}</small></button></div>
               <button v-if="message.webSources?.length" class="source-pill" @click="showSources(message.webSources)"><Globe :size="16"/>{{ message.webSources.length }} 个公开来源<ChevronRight :size="14"/></button>
               <div v-if="!working && !generatingElsewhere && editMessage?.turnId !== message.turnId" class="message-actions">
                 <template v-if="siblings(message).length > 1"><button class="icon-button" aria-label="上一个分支" :disabled="siblings(message)[0]?.turnId === message.turnId" @click="selectBranch(message,-1)"><ChevronLeft :size="16"/></button><span>{{ siblings(message).findIndex(b => b.turnId === message.turnId) + 1 }}/{{ siblings(message).length }}</span><button class="icon-button" aria-label="下一个分支" :disabled="siblings(message).at(-1)?.turnId === message.turnId" @click="selectBranch(message,1)"><ChevronRight :size="16"/></button></template>
@@ -496,12 +502,16 @@ watch(messages, async () => { if (!working.value) { await nextTick(); if (transc
         </div>
         <button v-if="messages.length && !followLatest" class="jump-latest icon-button" aria-label="回到最新消息" @click="scrollLatest(true)"><ArrowDown :size="18"/></button>
         <div class="composer-container"><form class="assistant-composer" @submit.prevent="send()">
+          <div v-if="assistantFilters.length" class="query-context">
+            <small>随问题发送的查询条件</small>
+            <button type="button" v-for="(tag,index) in assistantFilters" :key="index" :aria-label="'移除条件 '+tag" :disabled="working" @click="assistantFilters.splice(index,1)">{{tag}}<X :size="14"/></button>
+          </div>
           <div v-if="draftFiles.length" class="draft-files"><div v-for="file in draftFiles" :key="file.key" class="file-card" :class="{failed:file.state === 'failed'}"><FileText :size="24"/><span>{{ file.file.name }}<small>{{ file.state === 'ready' ? '已上传' : file.state === 'failed' ? file.error : file.progress < 90 ? '上传中 ' + file.progress + '%' : '正在解析…' }}</small></span><button v-if="file.state === 'failed'" type="button" class="icon-button" :aria-label="'重试上传 ' + file.file.name" @click="uploadFile(file)"><RotateCw :size="15"/></button><button type="button" class="icon-button" :aria-label="'移除附件 ' + file.file.name" @click="removeDraftFile(file)"><X :size="15"/></button></div></div>
           <textarea ref="composer" v-model="draft" aria-label="向经营助手提问" rows="1" maxlength="4000" placeholder="输入消息" :disabled="blocked || loading" @keydown.enter="enter" @paste="pasteFiles"></textarea>
           <div v-if="search" class="search-query"><label><Globe :size="14"/><input v-model="searchQuery" aria-label="公开搜索关键词" maxlength="128" placeholder="填写公开搜索关键词，不含内部明细" :disabled="working"/></label></div>
           <div class="composer-actions"><div class="composer-tools"><button type="button" class="tool-toggle" :aria-pressed="thinking" :disabled="working" @click="thinking = !thinking"><Brain :size="16"/><span>深度思考</span></button><button type="button" class="tool-toggle" :aria-pressed="search" :disabled="working" @click="search = !search"><Globe :size="16"/><span>联网搜索</span></button></div><div class="send-tools"><input ref="fileInput" class="file-input" type="file" :accept="attachmentAccept" multiple aria-label="选择附件" @change="addFiles(Array.from(($event.target as HTMLInputElement).files || [])); ($event.target as HTMLInputElement).value = ''"/><button type="button" class="icon-button" aria-label="上传附件" :disabled="blocked || working" @click="fileInput?.click()"><Paperclip :size="21"/></button><button v-if="working" type="button" class="send-button" aria-label="停止生成" :disabled="!generation" @click="stop"><Square :size="15"/></button><button v-else type="submit" class="send-button" aria-label="发送" :disabled="blocked || generatingElsewhere || loading || uploading || !draft.trim()"><ArrowUp :size="20"/></button></div></div>
         </form><p class="content-hint">内容由 AI 生成，请核对重要信息</p></div>
-        <div v-if="!messages.length && !working" class="prompt-suggestions"><button :disabled="blocked || loading" @click="draft = '上个月哪块地的采摘人工成本最高？'; composer?.focus()">地块人工成本</button><button :disabled="blocked || loading" @click="draft = '目前有哪些客户尚未结清货款？'; composer?.focus()">客户未收货款</button></div>
+        <div v-if="!messages.length && !working" class="prompt-suggestions"><button v-for="item in suggestions" :key="item" :disabled="blocked || loading" @click="draft=item;composer?.focus()">{{item}}</button></div>
       </div>
     </div>
     <dialog ref="settingsDialog" class="assistant-dialog assistant-settings" aria-labelledby="assistant-settings-title" @cancel="settingsSaving && $event.preventDefault()" @close="clearSettingsInput">
@@ -518,3 +528,13 @@ watch(messages, async () => { if (!working.value) { await nextTick(); if (transc
 </template>
 
 <style scoped src="./assistant-workspace.css"></style>
+<style scoped>
+.query-context{display:flex;gap:6px;flex-wrap:wrap;padding:6px 8px;max-height:22vh;overflow:auto;align-items:center}
+.query-context small,.internal-label{color:var(--chat-muted);font-size:var(--aux)}
+.assistant .query-context button{border:1px solid var(--chat-line);border-radius:8px;padding:5px 9px;font-size:var(--aux);overflow-wrap:anywhere;text-align:left;color:inherit}
+.assistant .prompt-suggestions button{font-size:var(--aux);min-height:38px;border-radius:12px}
+.assistant .assistant-sources{align-items:center}
+.assistant .assistant-sources .source strong{font-weight:650}
+.assistant :deep(.markdown-body strong){font-variant-numeric:tabular-nums}
+@media(max-width:600px){.assistant .prompt-suggestions button{min-height:44px;max-width:100%;white-space:normal}.empty-chat{overflow-y:auto}}
+</style>

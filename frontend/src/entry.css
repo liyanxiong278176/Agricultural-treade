@@ -1,0 +1,84 @@
+@media screen {
+  .harvest-sheet.side-sheet>.editor{display:flex;flex-direction:column;gap:0;width:min(620px,100%)}
+  .harvest-sheet .editor>*{flex-shrink:0}
+  .harvest-sheet .editor>form,.harvest-sheet .editor-fields{flex:1;display:flex;flex-direction:column}
+  .harvest-sheet .editor-fields{gap:16px}
+  .harvest-sheet .modal-head{display:flex;justify-content:space-between}
+  .harvest-sheet .modal-head>div{flex:1}
+  .harvest-sheet .modal-head .eyebrow{font-size:var(--aux);color:var(--muted);margin-bottom:4px}
+  .harvest-sheet .modal-head button.field-toggle{display:none}
+  .harvest-sheet .editor .editor-context{position:static;line-height:1.6;border-radius:9px;margin-bottom:16px;font-size:var(--aux);background:var(--leaf-soft)}
+  .harvest-sheet .editor .editor-context strong{font-size:var(--body-size)}
+  .harvest-sheet .editor-fields :is(.form-grid,label,.period-field,.worker-picker,.quantity-panel){margin-block:0}
+  .harvest-sheet .editor .modal-actions{margin-top:auto;display:flex;align-items:center;justify-content:flex-end}
+  .harvest-sheet .modal-actions .muted{margin:0 auto 0 0}
+  .entry-estimate{border-left:3px solid var(--green);padding:12px 16px;background:var(--leaf-soft);border-radius:0 10px 10px 0;overflow-wrap:anywhere}
+  .entry-estimate p{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:4px 0}
+  .entry-estimate p span{flex-shrink:0}
+  .entry-estimate strong{text-align:right}
+  .entry-estimate .amount{font-size:22px;color:var(--green)}
+  .entry-estimate small{color:var(--muted)}
+  .entry-estimate small.text-danger{color:var(--red)}
+  .harvest-sheet .quantity-panel input[type=number]{font-size:24px;min-height:50px;font-weight:600}
+  .harvest-sheet .quantity-panel input::placeholder{font-size:var(--aux);font-weight:400}
+  .editor .quantity-panel .tare-card{padding:0;border:0}
+  .editor .recent-picks{font-size:var(--aux);gap:6px}
+  .editor .editor-fields>label:has([aria-label="本次地块"]),.editor .editor-fields>label:has([aria-label="本次所属班组"]){display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:8px}
+  .editor [aria-label="本次所属班组"],.editor [aria-label="本次地块"]{width:52%;margin-top:0}
+  .sync-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+  .sync-metrics button{display:grid;gap:4px;text-align:left;justify-content:stretch;padding:16px}
+  .sync-metrics button strong{font-size:var(--metric);color:var(--green)}
+  .sync-metrics button[aria-pressed=true]{border-color:var(--green);background:var(--leaf-soft)}
+  .sync-metrics button.needs-review strong{color:var(--red)}
+  .sync-item{margin-bottom:12px}
+  .sync-item .section-title{flex-wrap:wrap}
+}
+@media screen and (max-width:800px) {
+  .harvest-sheet .modal-head button.field-toggle{display:inline-flex}
+  .harvest-sheet .editor .modal-head button.field-toggle[aria-pressed=true]{
+    background:var(--action-bg,var(--green));
+    color:var(--action-ink,#fff);
+    border-color:var(--action-bg,var(--green));
+    font-weight:650;
+  }
+  .harvest-sheet .editor .modal-head button.field-toggle[aria-pressed=true]::before{content:'✓'}
+  .harvest-sheet .editor .modal-head button.field-toggle{white-space:nowrap;flex-shrink:0}
+  [data-field-mode=true] .harvest-sheet .editor .modal-actions .muted{color:var(--ink);font-weight:600;font-size:15px}
+  [data-field-mode=true] .harvest-sheet .editor .editor-fields>label:has(select[aria-label="本次所属班组"]),
+  [data-field-mode=true] .harvest-sheet .editor .editor-fields>label:has(select[aria-label="本次地块"]){flex-direction:column;align-items:stretch}
+  [data-field-mode=true] .harvest-sheet .editor .editor-fields>label>select{width:100%}
+  .harvest-sheet .modal-head{padding-block:12px}
+  .harvest-sheet .editor-fields{gap:12px}
+  .harvest-sheet .editor .editor-context{padding:9px 12px;margin-bottom:12px}
+  @media (min-width:365px){
+    .harvest-sheet .editor .editor-fields .entry-date{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);gap:9px}
+    .harvest-sheet .entry-date .period-field button{padding-inline:3px;gap:3px}
+    .harvest-sheet .entry-date .period-field button svg{display:none}
+    .harvest-sheet .entry-date input[type=date]{width:100%;padding-inline:7px}
+  }
+  .harvest-sheet .modal-head .eyebrow{display:none}
+  .harvest-sheet .editor .quantity-panel input[type=number]{font-size:28px}
+  .harvest-sheet .editor .modal-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 10px;padding-block:10px calc(10px + env(safe-area-inset-bottom))}
+  .harvest-sheet .editor .modal-actions :is(p,button:only-of-type){grid-column:1/-1}
+  .harvest-sheet .editor .modal-actions button{width:100%;min-width:0}
+  .harvest-sheet .editor .modal-actions p.muted{margin:0;line-height:1.3}
+  .harvest-sheet .editor .editor-fields .worker-fields{grid-template-columns:1fr}
+  .harvest-sheet .editor .editor-fields .worker-fields .worker-picker{min-width:0}
+  .harvest-sheet .editor-fields label:has([aria-label="本次地块"]),.harvest-sheet .editor-fields label:has([aria-label="本次所属班组"]){line-height:1.35}
+  [data-field-mode=true] .harvest-sheet .editor .modal-actions button{min-height:56px;font-size:18px}
+  [data-field-mode=true] .harvest-sheet .editor .editor-fields .period-field button{min-height:52px}
+  @media (max-width:355px){.harvest-sheet .modal-actions button svg{display:none}}
+  .harvest-sheet .modal-actions p.muted{flex-basis:100%;font-size:13px}
+  .harvest-sheet .modal-actions button{flex:1;padding-inline:5px}
+  .harvest-sheet .editor-fields .period-field .segmented{display:flex;flex-wrap:nowrap}
+  .harvest-sheet .period-field .segmented button{flex:1}
+  [data-field-mode=true] .harvest-sheet{--tap:56px;--body-size:18px;--field-size:19px;--aux:16px}
+  [data-field-mode=true] .harvest-sheet .editor-fields :is(input,select,textarea){border:2px solid var(--muted);color:var(--ink)}
+  [data-field-mode=true] .harvest-sheet .editor-fields :is(label,legend,small,.muted){color:var(--ink)}
+  [data-field-mode=true] .harvest-sheet .editor-fields .form-grid{grid-template-columns:minmax(0,1fr)}
+  [data-field-mode=true] .harvest-sheet .quantity-panel .muted{display:none}
+  [data-field-mode=true] .harvest-sheet .editor .quantity-panel input[type=number]{font-size:34px;min-height:64px}
+  [data-field-mode=true] .harvest-sheet .worker-options li{min-height:56px;font-size:18px}
+  .sync-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .sync-metrics button{padding:10px 14px}
+}

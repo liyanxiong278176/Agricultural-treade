@@ -9,21 +9,25 @@ export function installDialogAccessibility(){
     const dialogs=Array.from(document.querySelectorAll<HTMLElement>('[role="dialog"][aria-modal="true"],[role="alertdialog"][aria-modal="true"]'))
     const next=dialogs.at(-1)
     if(next===active)return
-    restoreBackground();active=next
-    for(const [el,trigger]of states)if(!el.isConnected){states.delete(el);if(trigger?.isConnected)trigger.focus({preventScroll:true})}
+    restoreBackground();active=next;document.body.classList.toggle('dialog-open',!!next)
+    for(const [el,trigger]of states)if(!dialogs.includes(el)){states.delete(el);if(trigger?.isConnected)trigger.focus({preventScroll:true})}
     if(!next)return
     if(!states.has(next))states.set(next,document.activeElement instanceof HTMLElement?document.activeElement:null)
     let branch:HTMLElement=next.closest<HTMLElement>('.modal-shade')||next
-    while(branch.parentElement){for(const sibling of branch.parentElement.children)if(sibling!==branch&&sibling instanceof HTMLElement&&!['SCRIPT','STYLE'].includes(sibling.tagName)){inerted.set(sibling,sibling.inert);sibling.inert=true}branch=branch.parentElement;if(branch===document.body)break}
+    while(branch.parentElement){for(const sibling of branch.parentElement.children)if(sibling!==branch&&sibling instanceof HTMLElement&&!sibling.classList.contains('menu-backdrop')&&!['SCRIPT','STYLE'].includes(sibling.tagName)){inerted.set(sibling,sibling.inert);sibling.inert=true}branch=branch.parentElement;if(branch===document.body)break}
     if(!next.contains(document.activeElement)){
       const title=next.querySelector<HTMLElement>('h1,h2,h3')
       if(title){title.tabIndex=-1;title.focus({preventScroll:true})}else(focusable(next)[0]||next).focus({preventScroll:true})
     }
   }
   function keydown(event:KeyboardEvent){
-    if(!active||event.defaultPrevented)return
+    if(!active||event.defaultPrevented||event.isComposing)return
+    if(event.ctrlKey&&event.key==='Enter'&&!event.repeat){
+      const submit=active.querySelector<HTMLButtonElement>('button[data-quick-submit]:not(:disabled)')
+      if(submit){event.preventDefault();submit.click();return}
+    }
     if(event.key==='Escape'){
-      const close=active.querySelector<HTMLButtonElement>('button[aria-label="关闭"],button[aria-label="稍后处理"]')||Array.from(active.querySelectorAll<HTMLButtonElement>('button')).find(b=>b.textContent?.trim()==='关闭')
+      const close=active.querySelector<HTMLButtonElement>('button[data-dismiss],button[aria-label="关闭"],button[aria-label="稍后处理"]')||Array.from(active.querySelectorAll<HTMLButtonElement>('button')).find(b=>b.textContent?.trim()==='关闭')
       if(close&&!close.disabled){event.preventDefault();close.click()}
     }else if(event.key==='Tab'){
       const options=focusable(active),first=options[0],last=options.at(-1)
@@ -33,6 +37,6 @@ export function installDialogAccessibility(){
     }
   }
   const observer=new MutationObserver(sync)
-  observer.observe(document.body,{childList:true,subtree:true});document.addEventListener('keydown',keydown);sync()
+  observer.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['aria-modal']});document.addEventListener('keydown',keydown);sync()
   return()=>{observer.disconnect();document.removeEventListener('keydown',keydown);restoreBackground()}
 }

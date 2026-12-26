@@ -1,0 +1,62 @@
+@media screen{
+  .daily-desk,.daily-print-area,.month-tabs,.wages-overall,.version-check,.wage-views{margin-bottom:var(--gap)}
+  .daily-desk{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:16px 24px}
+  .review-filter,.sign-meter,.date-stepper,.month-tabs,.statement-head{display:flex;align-items:center;gap:10px}
+  .date-stepper :is(input,button),.review-filter :is(input,select){margin:0;width:auto}
+  .date-stepper button[aria-label]{padding:5px 9px}
+  .date-stepper{justify-content:flex-start}
+  .review-filter{justify-content:flex-end;flex-wrap:wrap}
+  .review-filter input{flex:1 1 150px;max-width:240px}
+  .review-filter select{flex:1 1 90px;max-width:170px}
+  .sign-meter{font-size:var(--aux);white-space:nowrap}
+  .sign-meter progress{accent-color:var(--green);flex:1;min-width:60px;height:12px}
+  .app-layout .review-states{gap:4px;flex-wrap:wrap}
+  .app-layout .review-states button{padding-inline:10px;border:1px solid transparent;font-size:var(--aux)}
+  .app-layout .review-states button:hover,.app-layout .review-states button[aria-pressed=true]{background:var(--leaf-soft);color:var(--green);border-color:var(--green)}
+  .daily-table :is(td,th)[data-col=signature]{display:none}
+  .workspace .daily-table :is(td,th)[data-col=name]{white-space:nowrap;min-width:6em}
+  .workspace .daily-table [data-col=name] button{white-space:nowrap}
+  .workspace .daily-table :is(td,th)[data-col=groups]{min-width:12em}
+  .workspace .daily-table :is(td,th){padding-inline:9px}
+  .workspace .daily-table td.no-print .link-button{padding-inline:0;min-height:32px}
+  .workspace .daily-table :is(td,th):is([data-col=am],[data-col=pm]){min-width:8em}
+  .workspace .daily-table :is(td,th).numeric{min-width:6.4em;white-space:normal}
+  .workspace .daily-table .no-print{white-space:normal;min-width:146px}
+  .daily-table .no-print button{margin:3px}
+  .statement-head,.version-check{background:var(--leaf-soft);color:var(--ink);padding:var(--pad);border-radius:12px}
+  .statement-head,.month-tabs{justify-content:space-between;flex-wrap:wrap}
+  .statement-head strong{font-size:26px;color:var(--green)}
+  .day-period{margin:20px 0}
+  .day-period h3{padding-bottom:10px;border-bottom:1px solid var(--line)}
+  .worker-line{display:block;border-bottom:1px solid var(--line);padding:14px 0;text-align:left}
+  .worker-line p{font-size:var(--aux);color:var(--muted);margin:4px 0}
+  .month-tabs .month-control{display:flex;align-items:center;gap:8px}
+  .month-tabs input{margin:0;width:142px}
+  .wages-overall>div{display:grid;gap:8px;padding:var(--pad);font-size:var(--aux);color:var(--muted)}
+  .wages-overall strong{font-size:calc(var(--metric) - 7px);color:var(--ink);overflow-wrap:anywhere}
+  .wages-overall>div:first-child strong,.breakdown strong{color:var(--green)}
+  .breakdown{padding:14px 0;border-bottom:1px solid var(--line)}
+  .breakdown summary,.version-check summary{cursor:pointer}
+  .breakdown summary strong{float:right}
+  .wage-total td{font-weight:700;background:var(--leaf-soft)}
+  .payroll-screen .list-query{align-items:end}
+  .payroll-screen .list-query input{margin-bottom:0}
+}
+@media screen and (max-width:1220px){
+ .daily-desk{grid-template-columns:minmax(0,1fr);gap:10px}
+ .daily-desk .review-filter{justify-content:flex-start}
+}
+@media screen and (max-width:600px){
+ .daily-desk .date-stepper{gap:5px;justify-content:space-between}
+ .daily-desk .date-stepper button{padding-inline:7px;flex-shrink:0}
+ .daily-desk .date-stepper input{padding-inline:4px;min-width:0;flex:1;max-width:164px}
+ .sign-meter{flex-wrap:wrap;gap:6px}
+ .sign-meter progress{order:3;flex-basis:100%}
+ .sign-meter strong{margin-left:auto}
+ .app-layout .review-states{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .review-filter>*{flex:1}
+ .wages-overall>div{padding:12px}
+ .payroll-screen .button-row{gap:6px}
+ .payroll-screen .button-row button{padding:7px;font-size:var(--aux)}
+ .month-tabs .segmented button{padding-inline:7px;font-size:var(--aux)}
+}

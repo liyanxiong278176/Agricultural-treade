@@ -14,6 +14,9 @@ export const queue=ref<Pending[]>([])
 export const online=ref(navigator.onLine)
 export const reachable=ref(true)
 export const syncing=ref(false)
+export const localError=ref('')
+export const syncProgress=ref('')
+export const saving=ref(false)
 export const syncError=ref('')
 export const lastSync=ref('')
 export const pendingCount=computed(()=>queue.value.filter(q=>q.state==='pending').length)
@@ -29,8 +32,9 @@ export function activeRule(product:string,date:string):Rule|null {
   return rows[0]?JSON.parse(rows[0].rule_json):null
 }
 export async function apiResponse(path:string,options:RequestInit={}):Promise<Response>{
-  const response=await fetch('/api'+path,{...options,headers:{'Content-Type':'application/json',...(session.value?{Authorization:'Bearer '+session.value.token}:{}),...options.headers},signal:options.signal??AbortSignal.timeout(12000)})
-  reachable.value=true
+  let response:Response
+  try{response=await fetch('/api'+path,{...options,headers:{'Content-Type':'application/json',...(session.value?{Authorization:'Bearer '+session.value.token}:{}),...options.headers},signal:options.signal??AbortSignal.timeout(12000)})}catch(e){if(!options.signal?.aborted)reachable.value=false;throw e}
+  reachable.value=![502,503,504].includes(response.status)&&!(response.status===500&&!response.headers.get('content-type')?.includes('json'))
   if(!response.ok){const error=await response.json().catch(()=>({message:'请求失败'}));if(response.status===401&&session.value)syncError.value='登录已过期，请重新登录；待同步记录仍保留';throw new HttpError(response.status,error.message||'请求失败')}
   return response
 }
@@ -70,13 +74,13 @@ export async function initialize(month:string){
   await clearRetiredProductionCache()
   if(!session.value)return
   const uid=session.value.user.id
-  // Recover interrupted online requests with their original IDs after a reload.
+  // Recover online requests with their original IDs after a reload.
   await db.queue.where('userId').equals(uid).filter(q=>q.state==='sending'&&!activeSubmissions.has(q.operationId)).modify({state:'pending',message:'上次提交结果尚未确认，等待自动同步'})
   const cached=await db.cache.get(uid+':bootstrap');if(session.value?.user.id!==uid)return;if(cached)boot.value=cached.value as Bootstrap
-  const saved=await db.cache.get(uid+':records:'+month);records.value=(saved?.value as Harvest[])||[]
-  const last=await db.cache.get(uid+':lastSync');lastSync.value=String(last?.value||'')
+  const saved=await db.cache.get(uid+':records:'+month);if(session.value?.user.id!==uid)return;records.value=(saved?.value as Harvest[])||[]
+  const last=await db.cache.get(uid+':lastSync');if(session.value?.user.id!==uid)return;lastSync.value=String(last?.value||'')
   await loadQueue()
-  if(navigator.onLine){try{await refresh(month);await synchronize()}catch(e){reachable.value=false;syncError.value=(e as Error).message}}
+  if(navigator.onLine){try{await refresh(month);await synchronize()}catch(e){if(!(e instanceof HttpError))reachable.value=false;syncError.value=(e as Error).message}}
 }
 export async function acceptEpoch(b:Bootstrap){
   if(!b.farmState)return false
@@ -109,6 +113,7 @@ async function storeOperation(operation:Operation,replaces?:string,state:Pending
     await db.queue.add({operationId:operation.operationId,userId:uid,operation,state,message:'已保存在本机，待同步',createdAt:Date.now(),attempted:state==='sending'});
     return existing.find(q=>q.operationId===replaces)
   })
+  localError.value=''
   return prior
 }
 export async function enqueue(operation:Operation,replaces?:string){
@@ -124,6 +129,18 @@ async function cacheRecord(uid:string,record?:Harvest){
   await db.cache.put({key,value:mergeRecords([record],list)})
 }
 export async function submit(operation:Operation,replaces?:string):Promise<string>{
+  if(saving.value)throw new Error('正在处理上笔采摘，请稍候')
+  saving.value=true
+  try{return await submitOnce(operation,replaces)}
+  catch(e){
+    if(e instanceof Error&&/QuotaExceeded|DatabaseClosed|UnknownError|OpenFailed|InvalidState|AbortError|DataClone|TransactionInactive|ReadOnlyError/.test(e.name)){
+      localError.value='本机保存失败，请检查浏览器可用空间，在同步中心核对后再操作。'
+      throw new Error(localError.value)
+    }
+    throw e
+  }finally{saving.value=false}
+}
+async function submitOnce(operation:Operation,replaces?:string):Promise<string>{
   // Freeze nested form metadata as a plain payload before IndexedDB or any await.
   operation=JSON.parse(JSON.stringify(operation))
   if(boot.value?.farmState&&!operation.epoch)operation.epoch=boot.value.farmState.epoch
@@ -167,11 +184,21 @@ async function runSync(){
   const current=session.value;const uid=current.user.id
   async function work(){
     if(session.value?.user.id!==uid)return
-    syncing.value=true;syncError.value=''
+    syncing.value=true;syncProgress.value='';syncError.value=''
     try{
-      if(boot.value?.farmState){const fresh=await api<Bootstrap>('/bootstrap',{headers:{Authorization:'Bearer '+current.token}});if(session.value?.user.id!==uid)return;if(await acceptEpoch(fresh))return;boot.value=fresh}
+      if(boot.value?.farmState||!reachable.value){
+        const fresh=await api<Bootstrap>('/bootstrap',{headers:{Authorization:'Bearer '+current.token}})
+        if(session.value?.user.id!==uid||await acceptEpoch(fresh)||session.value?.user.id!==uid)return
+        if(JSON.stringify(boot.value)!==JSON.stringify(fresh)){
+          await db.cache.put({key:uid+':bootstrap',value:fresh})
+          if(session.value?.user.id!==uid)return
+          boot.value=fresh
+        }
+      }
       const pending=await db.transaction('rw',db.queue,async()=>{const list=(await db.queue.where('userId').equals(uid).filter(q=>q.state==='pending').sortBy('createdAt')).slice(0,100);for(const item of list)await db.queue.update(item.operationId,{attempted:true});return list})
       if(!pending.length||session.value?.user.id!==uid)return
+      syncProgress.value='0/'+pending.length
+      let processed=0
       const result=await api<{operationId:string;result:SyncResult}[]>('/sync',{method:'POST',headers:{Authorization:'Bearer '+current.token},body:JSON.stringify(pending.slice(0,100).map(q=>q.operation))})
       for(const item of result){
         const row=pending.find(p=>p.operationId===item.operationId);if(!row)continue
@@ -182,26 +209,34 @@ async function runSync(){
             await db.queue.delete(item.operationId)
           })
         }else await db.queue.update(item.operationId,{state:item.result.status==='REJECTED'?'rejected':'conflict',message:item.result.message,result:item.result})
+        syncProgress.value=(++processed)+'/'+pending.length
       }
       lastSync.value=new Date().toLocaleString('zh-CN');await db.cache.put({key:uid+':lastSync',value:lastSync.value});reachable.value=true
       window.dispatchEvent(new Event('farm-synced'))
-    }catch(e){syncError.value=(e as Error).message;if(!syncError.value.includes('登录'))reachable.value=false}
+    }catch(e){syncError.value=(e as Error).message;if(!(e instanceof HttpError))reachable.value=false}
     finally{if(session.value?.user.id===uid)await loadQueue();syncing.value=false}
   }
   if(navigator.locks)await navigator.locks.request('farm-sync-'+uid,work);else await work()
 }
-export async function discard(id:string){await db.queue.delete(id);await loadQueue()}
+export async function discard(id:string){
+  await db.transaction('rw',db.queue,async()=>{
+    const item=await db.queue.get(id)
+    if(!item||item.userId!==session.value?.user.id)throw new Error('操作已变化，请刷新后核对')
+    if(item.state==='sending'||item.state==='pending'&&item.attempted)throw new Error('这笔操作已尝试提交，请先确认提交结果')
+    await db.queue.delete(id)
+  })
+  await loadQueue()
+}
 export async function login(username:string,password:string){
   const current=await api<{token:string;user:Actor}>('/login',{method:'POST',body:JSON.stringify({username,password})});session.value=current;localStorage.setItem('farm-session',JSON.stringify(current));boot.value=null;records.value=[];queue.value=[]
 }
 export async function logout(){
   const current=session.value
   localStorage.removeItem('farm-session');session.value=null;boot.value=null;records.value=[];queue.value=[]
-  lastSync.value='';syncError.value=''
+  lastSync.value='';syncError.value='';localError.value=''
   try{if(current&&navigator.onLine)await fetch('/api/logout',{method:'POST',headers:{Authorization:'Bearer '+current.token},signal:AbortSignal.timeout(3000)})}catch{/* Offline logout preserves queued operations for the original account. */}
 }
 window.addEventListener('online',()=>{online.value=true;void synchronize()})
 window.addEventListener('offline',()=>{online.value=false;reachable.value=false})
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){online.value=navigator.onLine;void synchronize()}})
 setInterval(()=>{if(document.visibilityState==='visible')void synchronize()},15000)
-

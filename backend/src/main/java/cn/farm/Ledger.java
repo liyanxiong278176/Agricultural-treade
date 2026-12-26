@@ -84,9 +84,15 @@ public class Ledger {
                 pricing.calculate(catalog.rule(product,date),inputs);
             }
         }
+        if(action.equals("CREATE")||action.equals("RESTORE")){
+            String slot=old==null?op.period():str(old,"period");
+            Object worker=old==null?op.workerId():old.get("worker_id");
+            if(!db.rows("SELECT id FROM harvest_record WHERE worker_id=? AND work_date=? AND product_id=? AND deleted=false AND period<>? AND (period='FD' OR ?='FD')",worker,date,product,slot,slot).isEmpty())
+                throw new Problem(409,"该工人当天此产品已有记录，全天与上午、下午不能重复登记");
+        }
         Map<String,Object> calculationBefore=old==null?null:enrich(old);
         if(action.equals("CREATE")){
-            if(!Set.of("AM","PM").contains(Objects.toString(op.period(),"")))throw new Problem(400,"请选择上午或下午");
+            if(!Set.of("AM","PM","FD").contains(Objects.toString(op.period(),"")))throw new Problem(400,"请选择上午、下午或全天");
             if(!db.exists("SELECT id FROM worker WHERE id=? AND active=TRUE",op.workerId())||!db.exists("SELECT p.id FROM product p JOIN category c ON c.id=p.category_id WHERE p.id=? AND p.active=TRUE AND c.active=TRUE",product))throw new Problem(400,"工人、产品或类别已停用，请联系老板核对");
             var duplicate=db.rows("SELECT id FROM harvest_record WHERE worker_id=? AND work_date=? AND period=? AND product_id=?",op.workerId(),date,op.period(),product);
             if(!duplicate.isEmpty()){var current=record(str(duplicate.getFirst(),"id"));boolean canRead=true;return new Result(flag(current.get("deleted"))?"DELETED_CONFLICT":"DUPLICATE_CONFLICT",flag(current.get("deleted"))?"已有删除记录，可恢复原记录":"已有相同时段记录，请核对后修改原数量",canRead?enrich(current):null);}

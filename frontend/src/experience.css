@@ -45,7 +45,7 @@
   .page-loading {min-height:max(180px,calc(100dvh - 145px))}
   .pagination {gap:8px;flex-wrap:wrap}.pagination>span {font-size:13px}.pagination label{margin:0}
   .data-list>.notice {justify-content:space-between;flex-wrap:wrap}
-  .experience-panel {font-size:13px;color:var(--muted);border-top:1px solid var(--line);margin-top:24px;padding-top:8px}.experience-panel p{max-width:70ch}.experience-panel small{display:block;margin-top:12px;font-size:13px}.experience-panel .check-label{margin:16px 0}
+
   .chart-data {margin-top:20px}.chart-data table {white-space:normal}
   .chart {position:relative}.chart[aria-busy=true]::before {content:'正在准备统计图…';position:absolute;inset:0;display:grid;place-items:center;color:var(--muted);font-size:14px;background:#f8faf8}
   [role=dialog] h2:focus {outline:3px solid var(--gold);outline-offset:4px}
@@ -76,5 +76,5 @@
   .field-banner {min-height:0;padding:16px 18px}.field-banner h2{font-size:19px;margin:6px 0}.field-banner .overview-message>p{display:none}.overview-message>button{margin-top:10px}
   .daily-print-area>h2{font-size:20px}.daily-print-area>p{font-size:13px}
 }
-@media print{.mobile-summary,.mobile-view-switch,.experience-panel,.record-action-menu,.help-details{display:none!important}.responsive-data-table{display:block!important}}
+@media print{.mobile-summary,.mobile-view-switch,.record-action-menu,.help-details{display:none!important}.responsive-data-table{display:block!important}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}

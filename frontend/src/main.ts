@@ -5,7 +5,12 @@ import './workbench.css'
 import './experience.css'
 import './enterprise.css'
 import './theme.css'
+import './workspace.css'
+import './insights.css'
+import './entry.css'
+import './review.css'
+import {installTableBehavior} from './tables'
 import './theme'
 import {installDialogAccessibility} from './dialog-accessibility'
 import {clearRetiredMapData} from './farm'
-void clearRetiredMapData().finally(()=>{createApp(App).mount('#app');installDialogAccessibility()})
+void clearRetiredMapData().finally(()=>{createApp(App).mount('#app');installDialogAccessibility();installTableBehavior()})

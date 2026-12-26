@@ -1,0 +1,49 @@
+@media screen {
+  .harvest-kpis,.finance-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;background:var(--paper);border:1px solid var(--line);border-radius:var(--panel-radius);overflow:hidden}
+  .finance-kpis{margin-top:14px}
+  .app-layout :is(.harvest-kpis,.finance-kpis)>button{padding:18px var(--pad);background:transparent;color:var(--ink);border:0;border-radius:0;text-align:left;display:grid;justify-content:stretch;gap:6px;min-width:0;position:relative}
+  :is(.harvest-kpis,.finance-kpis)>button+button::before{content:'';position:absolute;left:0;height:54%;width:1px;top:23%;background:var(--line)}
+  :is(.harvest-kpis,.finance-kpis) button span{display:flex;justify-content:space-between;align-items:center;font-size:var(--aux);color:var(--muted)}
+  :is(.harvest-kpis,.finance-kpis) button strong{font-weight:660;font-size:var(--metric);line-height:1.32;overflow-wrap:anywhere}
+  .finance-kpis button strong{font-size:calc(var(--metric) - 7px)}
+  .workspace .harvest-kpis small{white-space:nowrap;font-size:var(--body-size);font-weight:500;color:var(--muted)}
+  .app-layout .harvest-kpis .lead-number{overflow:hidden;background:linear-gradient(140deg,#17634f,#124736);color:white}
+  .lead-number::after{content:'';position:absolute;bottom:-44px;right:-18px;width:124px;height:76px;transform:rotate(-28deg);border-radius:60%;box-shadow:0 0 0 1px #fff2,0 0 0 10px #17634f,0 0 0 11px #fff2,0 0 0 22px #17634f,0 0 0 23px #fff2;pointer-events:none;clip-path:inset(-25px 0 30px)}
+  .harvest-kpis .lead-number span{color:#e0f5e7}
+  .harvest-kpis strong,.harvest-kpis .lead-number span{position:relative;z-index:1}
+  .app-layout :is(.harvest-kpis,.finance-kpis,.quick-routes)>button:hover:not(.lead-number){background:var(--table-hover)}
+  .workspace .scope-note{margin:8px 0 0;line-height:1.6}
+  .quick-routes{display:flex;margin:var(--gap) 0;gap:12px}
+  .app-layout .quick-routes button{flex:1;min-height:54px;font-weight:600;color:var(--green);background:var(--paper);border:1px solid var(--line)}
+  .task-alert{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:12px}
+  .app-layout .task-alert button{color:var(--warn);background:color-mix(in srgb,var(--warn) 7%,var(--paper));border-color:color-mix(in srgb,var(--warn) 30%,var(--paper));text-align:left}
+  .task-alert svg{flex-shrink:0}
+  .chart-picker{display:flex;align-items:center;justify-content:space-between;margin:24px 0 12px;gap:10px;flex-wrap:wrap}
+  .insight-grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:var(--gap);margin-bottom:var(--gap)}
+  .app-layout .recent-records .recent-line{display:grid;grid-template-columns:1.2fr 1fr 1fr 1.5fr 1fr;text-align:left;width:100%;align-items:center;background:transparent;padding:12px 4px;border-radius:0;border:0;border-bottom:1px solid var(--line);color:var(--ink);overflow-wrap:anywhere}
+  .app-layout .recent-records .recent-line:hover{background:var(--table-hover)}
+  .recent-line span:last-child,.recent-line>strong{text-align:right}
+  .recent-line small{color:var(--muted);margin-left:6px}
+  .recent-line>strong{font-weight:500}
+}
+@media screen and (max-width:1050px){
+  .harvest-kpis,.finance-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  :is(.harvest-kpis,.finance-kpis)>button:nth-child(3)::before{display:none}
+  :is(.harvest-kpis,.finance-kpis)>button:nth-child(-n+2){box-shadow:0 1px var(--line)}
+}
+@media screen and (max-width:760px){
+  .insight-grid{grid-template-columns:minmax(0,1fr)}
+  .app-layout :is(.harvest-kpis,.finance-kpis)>button{padding:14px 12px}
+  .app-layout .overview .page-intro{gap:6px}
+  .overview .page-intro .button-row button:first-child:not(.primary){display:none}
+  .harvest-kpis .lead-number strong{font-size:calc(var(--metric) - 4px)}
+  [data-font-size=large] .harvest-kpis button strong{font-size:clamp(23px,6.8vw,30px)}
+  [data-font-size=large] .workspace .harvest-kpis small{font-size:16px}
+  .workspace .harvest-kpis button strong{line-height:1.3}
+  .quick-routes{gap:6px}
+  .app-layout .quick-routes button{padding:9px 3px;font-size:var(--aux);align-items:center;flex-direction:column;gap:5px}
+  .app-layout .recent-records .recent-line{grid-template-columns:1fr auto auto;gap:6px}
+  .recent-line span:nth-child(2){font-size:var(--aux);color:var(--muted);text-align:right;grid-column:2/4}
+  .recent-line>strong{font-size:var(--aux)}
+  .chart-picker .segmented button{padding-inline:8px;font-size:var(--aux)}
+}

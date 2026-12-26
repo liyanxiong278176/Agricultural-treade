@@ -16,6 +16,7 @@ if(!(Test-Path -LiteralPath (Join-Path $JavaHome 'bin/java.exe'))){throw 'Java 2
 $taskJavaVersion=(& "$JavaHome\bin\java.exe" --version | Out-String)
 if($taskJavaVersion -notmatch '\b21\.'){throw 'This project requires Java 21. Pass -JavaHome with a JDK 21 path.'}
 $env:JAVA_HOME=$JavaHome
+if(!(Test-Path -LiteralPath $Maven) -and (Test-Path -LiteralPath 'D:\apache-maven-3.9.9\bin\mvn.cmd')){$Maven='D:\apache-maven-3.9.9\bin\mvn.cmd'}
 if(!(Test-Path -LiteralPath "$taskRoot\frontend\node_modules\vite\bin\vite.js")){
   Push-Location "$taskRoot\frontend"
   try{& npm.cmd ci --no-audit --no-fund;if($LASTEXITCODE -ne 0){throw 'npm ci failed'}}finally{Pop-Location}
@@ -29,11 +30,21 @@ if($Build -or !(Test-Path -LiteralPath "$taskRoot\frontend\dist\index.html")){
   try{if(!(Test-Path -LiteralPath node_modules)){& npm.cmd ci --no-audit --no-fund;if($LASTEXITCODE -ne 0){throw 'npm ci failed'}};& npm.cmd run build;if($LASTEXITCODE -ne 0){throw 'Frontend build failed'}}finally{Pop-Location}
 }
 if(!$env:DB_URL -and !(Test-Port 3306)){throw 'Local MySQL port 3306 is unavailable. Start your MySQL service first.'}
-if(!(Test-Port 8080)){
-  $taskProcess=Start-Process -FilePath "$JavaHome\bin\java.exe" -ArgumentList '-jar',"`"$taskRoot\backend\target\harvest-ledger-1.0.0.jar`"" -WorkingDirectory $taskRoot -WindowStyle Hidden -RedirectStandardOutput "$taskLocal\backend.out.log" -RedirectStandardError "$taskLocal\backend.err.log" -PassThru
+$apiPort=8080
+if(Test-Port 8080){
+  try{Assert-WorkspacePort 8080}catch{$apiPort=18080}
+}
+if(Test-Path -LiteralPath "$taskLocal\backend.pid"){
+  $previous=[int](Get-Content -LiteralPath "$taskLocal\backend.pid")
+  $processInfo=Get-CimInstance Win32_Process -Filter "ProcessId=$previous"
+  if($processInfo -and $processInfo.CommandLine -like "*$taskRoot*" -and $processInfo.CommandLine -like "*--server.port=18080*"){$apiPort=18080}
+}
+$env:FARM_API="http://127.0.0.1:$apiPort"
+if(!(Test-Port $apiPort)){
+  $taskProcess=Start-Process -FilePath "$JavaHome\bin\java.exe" -ArgumentList '-jar',"`"$taskRoot\backend\target\harvest-ledger-1.0.0.jar`"","--server.port=$apiPort" -WorkingDirectory $taskRoot -WindowStyle Hidden -RedirectStandardOutput "$taskLocal\backend.out.log" -RedirectStandardError "$taskLocal\backend.err.log" -PassThru
   $taskProcess.Id | Set-Content -LiteralPath "$taskLocal\backend.pid"
-  Wait-Port 8080
-}else{Assert-WorkspacePort 8080}
+  Wait-Port $apiPort
+}else{Assert-WorkspacePort $apiPort}
 if($Https){if(!(Test-Path -LiteralPath "$taskLocal\certs\server.pem")){throw 'Run New-DemoCertificate.ps1 first.'};$env:FARM_HTTPS='true'}else{$env:FARM_HTTPS='false'}
 if(!(Test-Port 4173)){
   $taskNode=(Get-Command node.exe).Source

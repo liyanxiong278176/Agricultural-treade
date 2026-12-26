@@ -30,7 +30,7 @@ public class PrintSnapshots {
             var entities=new HashSet<String>();for(var w:selected)for(var r:(List<Map<String,Object>>)w.get("records")){entities.add(str(r,"id"));entities.add(str(r,"product_id"));}
             data.put("baselineAuditIds",db.rows("SELECT id,entity_id FROM audit_log").stream().filter(l->entities.contains(str(l,"entity_id"))).map(l->str(l,"id")).toList());
             db.jdbc.update("INSERT INTO daily_print_snapshot(id,work_date,group_id,snapshot_json,created_by) VALUES(?,?,?,?,?)",request.id(),request.date(),Objects.toString(request.groupId(),"*"),db.json.write(data),actor.id());
-            db.audit(actor,"PRINT_SNAPSHOT",request.id(),null,Map.of("date",request.date(),"workers",selected.size(),"version",request.id()),"生成打印版本，不代表已打印或签字");return data;
+            db.audit(actor,"PRINT_SNAPSHOT",request.id(),null,Map.of("date",request.date(),"workers",selected.size(),"version",request.id()),"生成打印版本，不代表已打印或核对");return data;
         });
     }
     public Object list(LocalDate date){return db.rows("SELECT s.id,s.work_date,s.group_id,s.created_at,u.display_name AS creator_name FROM daily_print_snapshot s JOIN farm_user u ON u.id=s.created_by WHERE s.work_date=? ORDER BY s.created_at DESC,s.id",date);}
